@@ -2,11 +2,16 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-11-28**
+**Last Updated: 2026-11-29**
 
-📚 **[完整論文索引(237 篇,按月份)](INDEX.md)**
+📚 **[完整論文索引(238 篇,按月份)](INDEX.md)**
 
-## 已發布文章（2026-11-28）
+## 已發布文章（2026-11-29）
+- **[Generation as Reverse Encoding（RevFlow）— 2026-11-25：把凍結編碼器的層序當成生成軌跡來反轉——先由類別生成 DINOv3-L 第 23 層的深層語義表徵，再以它為逐 token 條件生成第 7 層的淺層表徵，最後由 89M 凍結解碼器出圖；ImageNet 256² 五個 epoch 即 1.96 FID（690M）／1.74（1.55B），80 epoch 為 1.36／1.17（加 AutoGuidance 1.33／1.09），重建 30.25 dB（同樣 89M 解碼器只解深層僅 19.87 dB），文生圖 GenEval 0.78、DPG 81.6。理論核心是 Proposition 1：最優去噪器對輸入的 Jacobian 為 $\frac{1-t}{t^2}\operatorname{Cov}(\boldsymbol{r}\mid\boldsymbol{a}_t,\boldsymbol{u})$，所以當條件只解釋 4.2% 的變異（類別→$\boldsymbol{h}^7$）時，$t\to0$ 端梯度以 $\frac{1-t}{t^2}V(\boldsymbol{a}\mid y)$ 發散，模型只能做 Dirac 硬跳；換成解釋 57.4% 的深層條件（$R^2(\boldsymbol{h}^7\leftarrow\boldsymbol{h}^{23})=57.4\%$，$V(\boldsymbol{a}\mid\boldsymbol{z}^L)\le0.426V(\boldsymbol{a})$）後，後驗協方差降為 $O(t^2)$ 剛好抵掉 $t^{-2}$。共享主幹必須用 x-pred（shared v-pred 由 2.07 崩到 4.25，x-pred 1.92→1.96 而參數 1.361B→690M）；native matching 讓 RAE 由 284.19→3.46（1 NFE）、RevFlow 由 281.78→2.85（2 NFE），而同配方的 VAE latent 對照反而 264.56→291.68。Cheng Shi、Sibei Yang、Hanzhong Guo、Yipeng Qin、Pietro Liò、Yizhou Yu，HKU／中山大學／Cardiff／Cambridge，arXiv:2611.34782v1（預印本、未列正式 venue；MIT 程式碼與 ModelScope 權重已釋出）。](papers/2026/2026-11/RevFlow/AI_Daily_RevFlow.md)**
+
+本文逐段推導 Eq.(2) 的插值與 Eq.(6a) 的 $t^{-1}$ 權重為何只是 x-prediction 寫成 velocity matching 的等價形式、Prop. 1 的 mean–residual 分離與 Jacobian 恆等式，並用全變異數定律把兩階段寫成 $V(\boldsymbol{a}\mid y)=V(\mathbb{E}[\boldsymbol{a}\mid\boldsymbol{z}^L]\mid y)+\mathbb{E}V(\boldsymbol{a}\mid\boldsymbol{z}^L)$ 的變異數預算分配（深層承擔 57.4%、淺層只剩 42.6%，而純類別條件要承擔 95.8%）；另拆解 Eq.(5) 的 per-token AdaLN 與 $T(t+1)$ 的階段編碼、Eq.(4) 的條件噪聲為何與 flow 插值同屬一個家族（$\sigma=1$ 退化成無條件）、以及 Eq.(7)(8) 的 drifting 統計匹配加 IMQ-MMD 一步適配。批判面標出七處：未與 RAEv2（80 epoch 即 1.06 gFID）對照、5-epoch 比較不對稱且全篇無 seed 變異、FID 參考統計量在論文與 README 說法不一致、native matching 的增益被 280 的起點放大且 1 NFE 仍略輸 MeanFlow 3.43、30.25 dB 與 RAE 18.09 dB 不是同一層的比較、T2I 只與自家復現比、「生成表徵」本身已有 RCG／Latent Forcing／RAEv2。延伸提出六條可驗證線索：以尺度軸取代深度軸的 VAR 版、把 Stage 2 換成能量標量以解掉共享退化、用 EMA 淺層目標量 JEPA 與 RAE 的張力、把 $\sigma$ 當 training-free 的推論旋鈕、以 per-token AdaLN 做局部編輯並量測洩漏衰減、以及用真實 $\boldsymbol{z}^L$ 做 zero-shot 表徵解碼。
+
+### 前一篇（2026-11-28）
 - **[Guidance as Variance Matching — 2026-11-25：把引導尺度 $w$ 從超參數改寫成「後驗變異數缺口」的估計量——後驗均值的分布必然比資料窄（全變異數定律），而兩個獨立去噪器的誤差差額其協方差正比於後驗協方差；令 $w^2/m_1+(1-w)^2/m_0=1$ 得閉式解 $w^\star=(b\pm\sqrt{b^2-ac})/a$，不需取樣、不需掃描即在 11 個模型上重現已發布尺度（SD 1.5 為 7.44 對 7.5，Spearman 0.96、中位誤差 12%）。兩根異號預測「引導可雙向」，SD 1.5／CommonCanvas 四個方向同時改善 FID 與 $\mathrm{FD}_{\mathrm{DINOv2}}$；checkpoint 共享樣本使差值變異數變小、故需更大 $w$；但 ImageNet-512 的 EDM2 上常數給出約 5 倍於 NVIDIA 掃描值的尺度，FID 由 4.83 崩到 11.98（autoguidance 4.41→30.20），作者以「FID 非人眼偏好」解釋而未診斷。Ali Backour、Artem Lukoianov 等，MIT CSAIL／Toyota Research Institute，arXiv:2611.34801v1（預印本，CVPR 模板、附錄為 review 模式，未列正式 venue；程式碼與實驗腳本已開源 MIT）。](papers/2026/2026-11/VMG/AI_Daily_VMG.md)**
 
 本文推導全變異數定律下的變異數缺口 $\operatorname{Cov}(\mathbb{E}[x_0|x_t])=\operatorname{Cov}(x_0)-\mathbb{E}[\Sigma(x_t)]$、$1/m$ 誤差模型，以及 $aw^2-2bw+c=\operatorname{Var}[D_w]-\operatorname{Var}[x_0]$ 的恆等式（並用隨機變數自行驗算）；說明「補變異數必須補在 $\Delta=D_1-D_0$ 的方向上」的消融（同量變異數的等向／資料形狀噪音反而把 FID 由 21.20 推到 31.68／36.64）、$w^\star_{\mathrm{MSE}}\le1$ 與實務 $w$ 的落差、checkpoint 的 $\operatorname{Cov}(\Delta_{\mathrm{cp}})\prec\operatorname{Cov}(\Delta_{\mathrm{id}})$ 與 EMA 記憶長度 $L=0.69T$；同時標明 11 組數字的實際誤差分布（SVD −25%、Cosmos 為平凡解）、人眼研究為 41 人的非正式實驗、以及 ImageNet-512 失效與其未解釋之處。延伸提出六條可證偽線索：以能量 Hessian 的 Laplace 近似取代 $\Sigma$ 的 EBT 版、把 online–EMA predictor 讀成 checkpoint 情形並與 VICReg variance 項對照、VAR 的逐尺度 $w_s$、以逐 head 增益做 training-free attention modulation、負根方向的模型合併、以及用變異數缺口 $g(t)$ 自動決定 interval guidance 的區間。
