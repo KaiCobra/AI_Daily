@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 238 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 239 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-11
@@ -27,6 +27,7 @@
 | What Remains in Sight? Autoregressive Video Decoding as Representation-Guided Context R... | [2611.04164](https://arxiv.org/abs/2611.04164) | [ReCR](papers/2026/2026-11/ReCR/AI_Daily_ReCR.md) |
 | Residual Guidance for Real-Time Interactive Video Generation | [2611.32820](https://arxiv.org/abs/2611.32820) | [Residual-Guidance](papers/2026/2026-11/Residual-Guidance/AI_Daily_Residual_Guidance.md) |
 | Generation as Reverse Encoding（RevFlow） | [2611.34782](https://arxiv.org/abs/2611.34782) | [RevFlow](papers/2026/2026-11/RevFlow/AI_Daily_RevFlow.md) |
+| Guiding Visual Autoregressive Models through Spectrum Weakening（SWG） | [2511.22991](https://arxiv.org/abs/2511.22991) | [SWG](papers/2026/2026-11/SWG/AI_Daily_SWG.md) |
 | 精選論文 | [2611.06838](https://arxiv.org/abs/2611.06838) | [Saccades-AR](papers/2026/2026-11/Saccades-AR/AI_Daily_Saccades_AR.md) |
 | TD-JEPA: Latent-predictive Representations for Zero-Shot Reinforcement Learning | [2510.00739](https://arxiv.org/abs/2510.00739) | [TD-JEPA](papers/2026/2026-11/TD-JEPA/AI_Daily_TD_JEPA.md) |
 | UMM-JEPA: Generative Pretraining via Masked Next-Scale Representation Prediction for Un... | [2611.18668](https://arxiv.org/abs/2611.18668) | [UMM-JEPA](papers/2026/2026-11/UMM-JEPA/AI_Daily_UMM_JEPA.md) |
