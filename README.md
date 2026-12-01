@@ -2,11 +2,16 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-11-30**
+**Last Updated: 2026-12-01**
 
-📚 **[完整論文索引(239 篇,按月份)](INDEX.md)**
+📚 **[完整論文索引(240 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-11-30）
+## 已發布文章（2026-12-01）
+- **[TACO-Zero: Zero-Shot Multi-Reference Compositional Video Editing — 2026-12-01：以凍結影片編輯器的 cross-attention 找出每項指令的時空區域，再隔離文字與參考圖 token；Kiwi-Edit 逐指令成功率 LND 24.51%→37.20%，但整筆全通過 ALL 仍只有 10%，JoyAI 的外部 UniVBench 平均反而 57.1→55.9。論文是尚未核實正式 venue 的 arXiv 預印本，程式與 benchmark 尚標示 soon。](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md)**
+
+本文推導差分 cross-attention、Otsu token mask 與 cross/self-attention 的硬式路由，並拆開報告兩個凍結 backbone 的增益、外部評估、未修改區保留與推論成本。批判重點是 benchmark 先挑選互不重疊目標、重疊編輯仍受限，而且「training-free」並不代表低延遲；延伸提出 JEPA 時序區域、EBT 能量式路由選擇與 VAR 尺度路由的可證偽測試。
+
+### 前一篇（2026-11-30）
 - **[Guiding Visual Autoregressive Models through Spectrum Weakening（SWG）— 2026-11-25：把「弱模型引導」搬進視覺自回歸，而且不需要無條件分支——對通道向量做 DFT、用二元遮罩只留 25% 頻譜係數（等價於固定正交基底下的秩 0.25 投影 $\mathbf{P}=\mathbf{W}^{*}\mathbf{M}\mathbf{W}$），再依 Parseval 把範數拉回原值，最後取 $z_t=z_{t,c}+\omega_s(z_{t,c}-z_{t,p})$；COCO 30K 上 NOVA 無條件 FID 85.34→50.37、有條件 46.86→15.80（−31.06），Lumina-mGPT 37.33→29.91（CLIP +1.21），Infinity 33.92→30.50（SSG 31.49）、DPG-Bench 73.43→77.03；ImageNet 上 RandAR 疊 CFG 僅 2.25→2.23（IS 317.77→303.96，實質打平），VAR-d16 有條件 14.49→8.74；SDXL 上亦勝 SEG（有條件 FID 68.94 vs 75.02）；$\omega_s$ 掃描的 FID 最佳 6.55 @ $\omega_s=3.0$，precision 0.76→0.85 但 recall 0.68→0.59；DFT 讓 RandAR 吞吐由 12.59 降到 11.62 images/s（−7.7%）；Chaoyang Wang、Tianmeng Yang、Yunhai Tong，北京大學 通用人工智慧國家重點實驗室，NeurIPS 2026 / arXiv:2511.22991v2（v2 於 2026-11-25 上線、v1 為 2025-11-28；有 project page、查無官方 code；S2 引用數 0）](papers/2026/2026-11/SWG/AI_Daily_SWG.md)**
 
 本文推導通道維 DFT 加二元遮罩其實就是正交投影 $\mathbf{P}=\mathbf{W}^{*}\mathbf{M}\mathbf{W}$（$\mathbf{P}^2=\mathbf{P}$、秩 $0.25C$、$\|\mathbf{P}\mathbf{x}\|_2\le\|\mathbf{x}\|_2$，丟掉的是 $(\mathbf{I}-\mathbf{P})\mathbf{x}$）、Eq.(10)(11) 兩種 renormalization 如何把弱分支的差異從範數搬到子空間方向（不做時 Lumina-mGPT 在序列後段出現重複條紋並崩壞），以及 $z_c+\omega_s(z_c-z_p)$ 在能量語言下等價於 $\mathcal{E}_{\text{tilt}}=(1+\omega_s)\mathcal{E}_{\text{strong}}-\omega_s\mathcal{E}_{\text{weak}}$、即 $p_{\text{tilt}}\propto p_c^{1+\omega_s}/p_p^{\omega_s}$（CFG 只是把 $p_p$ 換成邊際的特例）；同時標明三處保留：Eq.(9) 的 DPI 只保證「不會更強」，對 $\omega_s$（五個模型取 0.2–5.5，跨近 30 倍）與「多弱才好」完全沉默，Fig. 4(c) 顯示固定頻寬只移動保留位置時熵差曲線幾乎重合、等於承認「頻譜」在通道維上沒有空間語義，而缺少「同維度隨機正交基底／通道連續切片」這個對照就無法分離「頻譜」與「單純降維」；另有口徑問題：Table 2 與 Table 4 的 NOVA 基線分別是 85.34（30K 張）與 139.75（1K 張），全篇無 seed 與標準差，RandAR 疊 CFG 的 −0.02 FID 落在噪音內，而測到的五個模型全是 2024–2025 架構。延伸提出六條：以 DCT／Hadamard／隨機正交做基底不變性測試、改量條件洩漏 $\hat{\mathsf{I}}(\mathbf{x}';\mathbf{c})$ 而非只量熵來解釋 recall 為何掉、把能量 tilt 搬進 EBT 用同一網路的兩次讀數取代弱模型、以 JEPA predictor 的預測誤差當「預測弱化」的引導方向並做自動門控、把 $\omega_s$ 與 bandwidth 做成 VAR 的逐尺度排程（對照 SSG 的 semantic residual 與 G-STAR 的容量代數）、以及用 VMG 的變異數缺口把 $\omega_s$ 從掃描改成閉式計算；本篇是 training-free 但不是 zero-shot（每個模型都得重掃 $\omega_s$）。
