@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-01**
+**Last Updated: 2026-12-02**
 
-📚 **[完整論文索引(240 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(241 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-01）
+## 已發布文章（2026-12-02）
+
+- **[Native View Attention（NVA）— 2026-12-02：不調位置編碼、不重訓、也不做稀疏近似，而是直接改寫 softmax 裡每個鍵的「計數」——遠場 cell 平均池化成一個鍵（$m_j=1$）、近場保留目標 token 但以 log-sum-exp 領取原生總權重 $L_t$、42 個由第一階段注意力選出的路由區塊保留遠方細節，其餘目標 token 以 $m_j=\alpha^{-2}$ 計數；FLUX.1-dev 在 A4K 4096² 上 FID 133.9、IS 7.72、CLIP 29.28、HPS 31.43、MUSIQ 62.3、單張 182 秒（HiFlow 137.5／7.09／29.10／30.74／51.3／375 秒；pFID 57.2 輸 HiFlow 的 54.6、pIS 9.38 輸 ScaleDiff 的 9.93），Qwen-Image 上 134.4／33.13／561 秒，LAION-1K 上 FID 46.3、pKID 8.57、MUSIQ 57.6；每個 query 只讀 7,156 個影像鍵（稠密 65,536），注意力層在 4096²／8192²／16384² 分別快 6.2×／24×／108×（16384² 為 0.79 秒對 85.0 秒），端到端快 2.5×／8.4×，但比微調的 Diffusion-4K／UltraFlux（146 秒）慢 1.25×；Xuanming Shang、Weijia Zhang、Yuehao Liu、Xiangxuan Ren、Chao Ma，上海交通大學 人工智慧學院與教育部人工智慧重點實驗室，arXiv:2611.41443v1（2026-11-30 提交，無 Comments 與 journal reference，專案頁的 Code 標示 coming soon）](papers/2026/2026-12/NVA/AI_Daily_NVA.md)**
+
+本文把「高解析度品質崩壞」與「注意力成本平方成長」歸因到同一個量：訓練時每個影像面積在 softmax 中只被數一次，4096² 上同一個面積被切成 16 個 token，稠密注意力就數了 16 次，文字注意力佔比因此由約 16% 掉到 2–4%（理想化的 $\tau/(\tau+\alpha^2(1-\tau))$ 給 1.18%，實測 2–4% 正好說明 cell 內 logit 並不完全相同）。報告逐段推導 Eq. (1) 的原生計數、Eq. (2) 的遠場池化（576 個近場 token＋2,688 個路由 token＋3,892 個池化鍵＝7,156）、Eq. (3) 的 $L_t$ 與 Eq. (4) 的單一 softmax 等價形式（近場 logit 平移 $L_t-\mathrm{LSE}_{\mathcal{W}}\ell$），並驗證 $\alpha=1$ 時嚴格退化回稠密注意力。批判面標出六處：沒有近似誤差界、$8\times8$ 區塊與 3×3 近場與 42 路由皆未掃描、相對 NATTEN 的 3.9–4.3× 其實來自 64 個 query 共用鍵集合而非計數、Table 3 的關鍵消融 HPS 31.39 對 31.43 與 MUSIQ 62.7 對 62.3 落在噪音內且無 seed、所有基線自跑且 A4K 僅 195 組、以及「training-free」仍比微調模型慢 1.25× 且未報 16K² 的記憶體與 VAE 解碼。延伸提出五條可證偽線索：VAR 的逐尺度面積權重 $m_s=(h_sw_s)^{-1}$、以能量最小化取代 top-attention 路由、用 JEPA predictor 誤差圖選路由、用 2×2×2 因子實驗檢驗「像原生注意力」是否真是品質的充分條件、以及把測度觀點搬到影片 3D 位置與 CFG 兩分支的測度診斷。
+
+### 前一篇（2026-12-01）
 - **[TACO-Zero: Zero-Shot Multi-Reference Compositional Video Editing — 2026-12-01：以凍結影片編輯器的 cross-attention 找出每項指令的時空區域，再隔離文字與參考圖 token；Kiwi-Edit 逐指令成功率 LND 24.51%→37.20%，但整筆全通過 ALL 仍只有 10%，JoyAI 的外部 UniVBench 平均反而 57.1→55.9。論文是尚未核實正式 venue 的 arXiv 預印本，程式與 benchmark 尚標示 soon。](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md)**
 
 本文推導差分 cross-attention、Otsu token mask 與 cross/self-attention 的硬式路由，並拆開報告兩個凍結 backbone 的增益、外部評估、未修改區保留與推論成本。批判重點是 benchmark 先挑選互不重疊目標、重疊編輯仍受限，而且「training-free」並不代表低延遲；延伸提出 JEPA 時序區域、EBT 能量式路由選擇與 VAR 尺度路由的可證偽測試。
