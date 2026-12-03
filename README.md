@@ -2,12 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-02**
+**Last Updated: 2026-12-03**
 
-📚 **[完整論文索引(241 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(242 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-02）
+## 已發布文章（2026-12-03）
 
+- **[Give Me a Brake!（CEqM）— 2026-12-03：把 EqM 顯式能量版本的品質差距定位成「梯度場 Jacobian 必須對稱」這條參數化硬約束——因為網路看不到噪聲等級 $\gamma$，最優場是各等級梯度依 $p(\gamma\mid z)$ 加權的平均，平均後可以不對稱，而 $\nabla E$ 的 Jacobian 必然對稱，這個誤差與容量、訓練長度都無關；作者只加一個 softplus 純量增益頭把場寫成 $F=m_\theta\nabla E_\theta$（$d_h+1$ 個參數、初始化 $m\equiv1$），EqM-B/4 的 FID 就從 60.18（EqM-E）與 59.00（隱式）降到 46.07、sFID 22.77→8.13、IS 22.34→32.32，EqM-B/2 為 34.69 對 44.93，CIFAR-10 為 5.32 對 8.20、CIFAR-100 為 7.37 對 11.43；組合生成成功率 B/4 是 24.2% 對 1.8%、B/2 是 31.8% 對 1.4%；步長 $\eta$ 掃描的 FID 變動只有 1.8（EqM-E 為 43.6），但每步多一次反向、訓練約 3 倍慢，而且全部是單一 seed、80 epoch 的小模型；Lorenzo S. Querol、Hideaki Hayashi、Hajime Nagahara，The University of Osaka，arXiv:2611.36846v1（IEEE 雙欄模板、無 Comments、無 journal reference，未經同儕審查的預印本）](papers/2026/2026-12/CEqM/AI_Daily_CEqM.md)**
+
+本文逐段推導 EqM 的最優場 $F^\star(z)=\int_0^1p(\gamma\mid z)c(\gamma)\nabla\Psi_\gamma(z)\,d\gamma$（用 Tweedie 公式把 $\mathbb{E}[\epsilon-x\mid z,\gamma]$ 寫成 $\nabla\Psi_\gamma$）、Eq. (14) 的不對稱部分如何由秩一項 $\nabla\Psi_\gamma\nabla_zp(\gamma\mid z)^\top$ 產生、Eq. (17) 的投影誤差 $L_{\mathrm{cons}}=\tfrac12\|F^\star-P_{\mathcal G}F^\star\|^2$ 與 $\nabla\cdot(qr)=0$ 的 Hodge 結構，以及 Prop. 3 如何用測試泛函 $\Lambda(F)$ 的分部積分證明嚴格正下界；也拆解 CEqM 的 $J_F-J_F^\top=\nabla E\nabla m^\top-\nabla m\nabla E^\top$ 為何秩最多為二、為何 $(E,m)$ 有規範自由度 $(h\circ E,\,m/h'(E))$ 使「$m$ 掉兩個數量級」只能是經驗發現，並驗算 softplus 初始化 $b=\log(e-1)$ 恰好給 $m\equiv1$、加法噪聲下 $m^\star=S/q=\mathbb{E}[\sigma^2\mid z]$ 的精確分解、以及 $\eta\le1/(Lm_{\max})$ 的能量單調條件。批判面標出六處：B/2 上把步長調好的 EqM-E 是 33.93、其實贏過 CEqM 的 34.68，主表的差距被預設 $\eta=0.003$ 放大；全部單一 seed、沒有信賴區間；$E_\theta$ 的 OOD AUROC 只有 0.50、Constant 上反向（0.32），真正有效的是 $m_\theta$（U-Net 0.85、B/4 只有 0.65），「保留顯式能量好處」只對組合生成成立；Fig. 1c 自承真實資料不是 $E$ 的極小值、附錄 H 自承能量未校準；訓練 3 倍慢、取樣每步多一次反向卻沒有端到端延遲；「拿掉 $m$」同時改變訓練塑形與取樣煞車，無法分離。延伸提出八條可證偽線索：以 $m^\alpha$ 當免訓練取樣旋鈕、量測 $m_\theta$ 與後驗噪聲等級的 Spearman 相關、把 $m_\ell$ 搬進 TEM 的多層能量、把 $m_\phi\nabla E_\phi$ 當 JEPA predictor 的停止準則、VAR 的逐尺度煞車與秩二注意力修正、組合時三種 $m_c$ 的消融、在 $m\nabla E$ 上加低秩旋轉項對照 Projected Energy Matching、以及把學到的 $m$ 與 Geometry of Noise 的理論共形因子 $S/q$ 畫在同一張圖。
+
+### 前一篇（2026-12-02）
 - **[Native View Attention（NVA）— 2026-12-02：不調位置編碼、不重訓、也不做稀疏近似，而是直接改寫 softmax 裡每個鍵的「計數」——遠場 cell 平均池化成一個鍵（$m_j=1$）、近場保留目標 token 但以 log-sum-exp 領取原生總權重 $L_t$、42 個由第一階段注意力選出的路由區塊保留遠方細節，其餘目標 token 以 $m_j=\alpha^{-2}$ 計數；FLUX.1-dev 在 A4K 4096² 上 FID 133.9、IS 7.72、CLIP 29.28、HPS 31.43、MUSIQ 62.3、單張 182 秒（HiFlow 137.5／7.09／29.10／30.74／51.3／375 秒；pFID 57.2 輸 HiFlow 的 54.6、pIS 9.38 輸 ScaleDiff 的 9.93），Qwen-Image 上 134.4／33.13／561 秒，LAION-1K 上 FID 46.3、pKID 8.57、MUSIQ 57.6；每個 query 只讀 7,156 個影像鍵（稠密 65,536），注意力層在 4096²／8192²／16384² 分別快 6.2×／24×／108×（16384² 為 0.79 秒對 85.0 秒），端到端快 2.5×／8.4×，但比微調的 Diffusion-4K／UltraFlux（146 秒）慢 1.25×；Xuanming Shang、Weijia Zhang、Yuehao Liu、Xiangxuan Ren、Chao Ma，上海交通大學 人工智慧學院與教育部人工智慧重點實驗室，arXiv:2611.41443v1（2026-11-30 提交，無 Comments 與 journal reference，專案頁的 Code 標示 coming soon）](papers/2026/2026-12/NVA/AI_Daily_NVA.md)**
 
 本文把「高解析度品質崩壞」與「注意力成本平方成長」歸因到同一個量：訓練時每個影像面積在 softmax 中只被數一次，4096² 上同一個面積被切成 16 個 token，稠密注意力就數了 16 次，文字注意力佔比因此由約 16% 掉到 2–4%（理想化的 $\tau/(\tau+\alpha^2(1-\tau))$ 給 1.18%，實測 2–4% 正好說明 cell 內 logit 並不完全相同）。報告逐段推導 Eq. (1) 的原生計數、Eq. (2) 的遠場池化（576 個近場 token＋2,688 個路由 token＋3,892 個池化鍵＝7,156）、Eq. (3) 的 $L_t$ 與 Eq. (4) 的單一 softmax 等價形式（近場 logit 平移 $L_t-\mathrm{LSE}_{\mathcal{W}}\ell$），並驗證 $\alpha=1$ 時嚴格退化回稠密注意力。批判面標出六處：沒有近似誤差界、$8\times8$ 區塊與 3×3 近場與 42 路由皆未掃描、相對 NATTEN 的 3.9–4.3× 其實來自 64 個 query 共用鍵集合而非計數、Table 3 的關鍵消融 HPS 31.39 對 31.43 與 MUSIQ 62.7 對 62.3 落在噪音內且無 seed、所有基線自跑且 A4K 僅 195 組、以及「training-free」仍比微調模型慢 1.25× 且未報 16K² 的記憶體與 VAE 解碼。延伸提出五條可證偽線索：VAR 的逐尺度面積權重 $m_s=(h_sw_s)^{-1}$、以能量最小化取代 top-attention 路由、用 JEPA predictor 誤差圖選路由、用 2×2×2 因子實驗檢驗「像原生注意力」是否真是品質的充分條件、以及把測度觀點搬到影片 3D 位置與 CFG 兩分支的測度診斷。
