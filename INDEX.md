@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 242 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 243 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -8,6 +8,7 @@
 | 論文 | arXiv | 解析 |
 |---|---|---|
 | ｜Give Me a Brake!（CEqM）：把「能量梯度」與「步長」拆成兩個量，讓顯式能量模型終於追上隱式版本 | [2611.36846](https://arxiv.org/abs/2611.36846) | [CEqM](papers/2026/2026-12/CEqM/AI_Daily_CEqM.md) |
+| ｜Anchored and Aging（DeepSink）：next-scale 自回歸的注意力匯不是排水口，而是模型回讀自己過去的通道 | [2612.01437](https://arxiv.org/abs/2612.01437) | [DeepSink](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
 | ｜TACO-Zero：把多指令影片編輯變成逐區域注意力路由 | [2611.35430](https://arxiv.org/abs/2611.35430) | [TACO-Zero](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md) |
 
