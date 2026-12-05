@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-04**
+**Last Updated: 2026-12-05**
 
-📚 **[完整論文索引(243 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(244 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-04）
+## 已發布文章（2026-12-05）
+
+- **[Dino Forcing Flow Models（DF）— 2026-12-03：既然 $\phi(x)$ 是影像的確定性函數，就不該替它再開一條 ODE——讓網路在同一次前向裡預測凍結 DINOv2 的特徵，再把這個預測當成下一步的條件，時間域由共去噪的 $[0,1]^2$ 塌回 $[0,1]$，也不需要任何「先跑表徵、再跑影像」的噪聲排程。ImageNet 256² 的 latent 版（SiT 骨幹）在 100 個 epoch 到 FID 1.84、IS 259.2（REG 要 800 個 epoch 才到 1.80，RAE-DiT-XL 800 個 epoch 到 1.87），80 個 epoch 時 B/L/XL 分別由 33.00/18.80/17.20 降到 3.66/2.25/1.93，512² 是 3.11（REPA 11.05、SiT 20.45）；pixel 版（JiT 骨幹）200 個 epoch 的 DF-L 是 5.53、DF-XL 是 4.56（Latent Forcing-L 7.20、JiT-XL 12.71），加引導後 2.26/2.13。同一架構只換監督目標（無監督／像素／MAE／DINOv2）FID 是 12.96/11.93/7.97/2.25，證明「機制只值 6 點、內容才值錢」；代價是無條件與有條件只差 0.02 FID（其他方法 0.38–5.24）、recall 掉到 0.69，自條件已經替引導做掉大部分工作。Arijit Ghosh、Lucas Degeorge、Paul Couairon、Alexei A. Efros、Vicky Kalogeiton、David Picard，ENPC/IP Paris、École Polytechnique、UC Berkeley，arXiv:2610.11751v2（v2 於 2026-12-03；25 頁 cs.CV 預印本、無 Comments、未經同儕審查；程式碼 arijit-hub/dino_forcing 與 HF 權重已釋出）](papers/2026/2026-12/DF/AI_Daily_DF.md)**
+
+本文先推導共去噪在 $[0,1]^2$ 上的最優解 $v_z^\star=(\mathbb E[\phi(x)\mid x_{t_I},z_{t_D}]-z_{t_D})/(1-t_D)$，指出它是「表徵的 score」、而排程就是在替「何時該信任被汙染的特徵」排課，並用支撐集（$\{(x,\phi(x))\}$ 這張 $d_I$ 維圖被加噪膨脹成管子）說明為何共去噪有效、也為何貴；再用 $p(\phi(x)\mid x)=\delta(\phi(x)-\phi_{\text{enc}}(x))$ 的退化後驗把「多出來的那一維」判為假的，並誠實標出這個論證在 $t\to0$ 端不等價（那時 $\mathbb E[\phi(x)\mid x_t]$ 幾乎與 $x_t$ 無關，只剩資料集的平均語義）。技術上把 Pass-1／Pass-2 讀成一次 Jacobi（DEQ）迭代、把取樣 rollout 讀成不動點的重複施加，並由餘弦損失的最佳解寫出 $\hat z=\bar{\phi}+R_t\,\hat u$（$R_t=\|\mathbb E[\tilde\phi(x)\mid x_t]\|$ 為方向上的合成長度），得到「低噪聲段殘值剩 $1-R_t$、FID 幾乎是殘值的單調函數」這條把 REPA／REG／DF 三條線串起來的判準；再由 $\nabla_{x_t}\hat z_t=\frac{t}{(1-t)^2}\operatorname{Cov}(\phi(x),x\mid x_t)+\hat z_t\nabla\log p_t(x_t)$ 說明為何晚步擾動不累積、中段（$K=10$）最敏感（$\sigma=2.0$ 時 PSNR 26.8 dB，語義探針最多只掉 1.8 點），而把表徵分支接在最後一層（2.64）明顯優於第 7 層（5.09）。引導那一節把無條件／有條件差距寫成 $\Delta$，並列出從 DF 的 0.02 到 iREPA 的 5.24 的整張彈性表，主張自條件吃掉了引導的資訊預算；成本那一節把每步 $4/3$ 的前向換算成 500K 步 126,678 PFLOPs、146.1 H100 小時（REG 為 197,493／228.9），並推得 800-epoch 的 REG 約是 DF 的 6 倍算力（$\frac{4}{3}\times\frac{1}{8}$）。批判面標出八處：無引導比較其實已含隱式引導（precision 0.85／recall 0.69）、1.84 與 1.80／1.87 的差距落在 run-to-run 噪音內且全篇無 seed、「8× 少 epoch」不等於「8× 少算力」（實為 1.6×／6×）、CFG 兩分支是否共用 $\hat z$ 未寫清楚、10% 的 Pass-1-only 比例未與 unrolled training 對照、$R_t$ 的排序是本文補的解釋而論文沒量、DINOv2 token 數（324／1,296）與影像 token 數（256／1,024）對不上的解析度細節未交代、以及完全沒有文生圖實驗。延伸提出七條可證偽線索：把 $R_t$ 當目標編碼器的選型準則、用逐分支 rollout 檢驗引導失效是不是實作問題、搬到 VAR 的尺度軸、把通道拼接換成 attention modulation 的推論旋鈕、把自條件讀成免訓練的一致性分數 $r_k=1-\cos(\hat z_k,\phi(\hat x_0))$、以及用 $\nabla_\lambda\log Z_\lambda$ 把 $\hat z$ 接到能量模型與 EBT 的停止準則。
+
+### 前一篇（2026-12-04）
 
 - **[Anchored and Aging（DeepSink）— 2026-12-04：把 next-scale 自回歸的注意力匯從「數值排水口」改寫成「隨年齡改變語義的資訊通道」——Infinity-2B 全部 512 個 head 的普查顯示，以個數計最新 64×64 網格佔 92–93% 的 sink，以注意力質量計最早的 1×1 與 2×2 在最後一步仍佔 65–69%（個數只剩 7–8%），而兩張圖由不同層畫出來（當前尺度 60–62% 來自第 0–7 層、早期質量 67–68% 來自第 24–31 層）；早期 sink 被位置相位錨定（圖像鏡像後 96/96 留在原格，誤差 0.0007 對 0.0093；只鏡像 query 的水平 RoPE 相位就整排搬走，192/192，而 MUSIQ −0.25 [−0.90, 0.40]、MANIQA −0.005 [−0.012, 0.001] 都落在原生 seed 差距內），卻仍承載內容（2×2 的 sink 佔 9.2% 的 slot、53% 的注意力，value 承載 60.2% [58.0, 62.6] 的可轉移效果，key 不到 5%）；後期那批 2,885,201 個「多而弱」的 sink 不是 no-op（沒有一個 value 範數低於同層其他 token 的三分之一、中位數 1.00，zero V 把預測推得比 mean V 遠 6–7 倍、192/192），而且每一份凍結快取隨年齡從合成轉向參考（新內容對齊 0.62–0.73 → 0.03–0.29，粗參考 0.69–0.98；s₅ 的固定集合 0.42/0.39 → 0.84/0.81，第 0 層接手 51–73% → 85–99%；20×20 以上參考流出 sink）；四個額外模型（STAR、Switti、HART、Infinity-8B）重複主線但交棒網格各異，匹配訓練的 tiny next-scale 對 next-token 是 57.6% 對 1.8% 的早期質量、歸零代價 +0.569 對 −0.005 nats/position，而 gpt-oss 式可學習 sink bias 只分到 0.145% 的注意力、早期份額只掉 10.7 點；Ziyang Wang、Chenxu Yao、Yu Tian 等 12 人，北京郵電大學、奇虎 360、清華大學，arXiv:2612.01437v1（21 頁、CVPR 雙欄模板、無 Comments、無 journal reference，未經同儕審查的預印本；程式碼 Apache-2.0、512-head 普查資料 CC BY 4.0、專案頁附 head browser）](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md)**
 
