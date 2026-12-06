@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-05**
+**Last Updated: 2026-12-06**
 
-📚 **[完整論文索引(244 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(245 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-05）
+## 已發布文章（2026-12-06）
+
+- **[Generative Energy-Based Modeling of Binary Data with Hypernetworks（HyperIsing）— 2026-11-27：把 Ising 的場與耦合交給 hypernetwork，讓係數隨「正在被評分的自旋組態」改變——能量因此不再是二次型（$J_{12}(z)=a z_3$ 就直接給出 $-a z_1z_2z_3$ 的三體項），但因為每個配置仍有自己的玻爾茲曼分佈，Metropolis 的詳細平衡照樣成立。訓練不需要 MCMC 負樣本：只要一個**對稱**的位元翻轉核加上排序損失 $\log(1+\exp[(\mathcal E^+-\mathcal E^-)/\tau])$，而附錄 A.5 證明它在人口極限下把能量釘在 $\mathcal E(s,y;c)=-\tau\log p_y(s)+C(y,c)$。MNIST（32 位元代碼 + 10 個標籤自旋）上分類 91.08–91.34%（同代碼 MLP 90.84%、線性探針 76.44%、像素 CNN 98.87%），條件生成 96.28%（Dense compact）／92.23%（Sparse8 small），50% 缺像素時聯合標籤 93.2% 對 MLP 的 69.0%；64×64 貓圖對原圖 FLD 40.68（64 位元，uniform 50.43、latent diffusion 50.56），但 pixel diffusion 的 19.41 全面更低，對重構 FLD 則以 4.49 取勝（512 位元）。Nicolas Armando Cabrera Carpio、Antonio Paes、Gabriel Pedro Lima Moyses Fernandes、Celso Jorge Villas-Boas、Tiago de Souza Farias，UFSCar／University of North Texas／Wernher von Braun／Innsbruck，arXiv:2611.37755v1（預印本、未列正式 venue；HamilGen 程式碼倉庫回傳 404）。](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md)**
+
+本文推導單點翻轉在係數隨狀態改變時的修正項 $\Delta\mathcal E=2z_k(h_k+\sum_{j\ne k}J_{kj}z_j)-\delta h^\top z'-\tfrac12 z'^\top\delta J z'$（第一項是固定耦合 Ising 的更新，後兩項補償係數變化），並證明為何「依賴狀態的能量」不破壞詳細平衡、只讓每步變貴（MNIST 3.3M 參數的 hypernetwork 每個提案約 6.6 MFLOPs，比 $n=42$ 的傳統 Ising 更新貴約 $10^5$ 倍）；可辨識性一段用對稱核 $q_\rho(t\mid s)=(1-u)\rho^{d_H}(1-\rho)^{n-d_H}+u2^{-n}$ 把配對對數比化約成 $\log p(s)-\log p(t)$，再用邏輯損失的最小值反推 $\mathcal E=-\tau\log p+C$。批判面標出六處：貓圖的「最佳點」是在被報告的溫度—步數網格上按同一指標挑出（無獨立驗證、無 seed 變異，跨維度又同時改變凍結解碼器、耦合輸出數與提案數）；512 位元時 ILMD／JS 的最佳溫度飆到 16384、幾乎等於均勻取樣，且 FLD 對位元數非單調；「對重構的 FLD 最低」與訓練目標同義反覆，對原圖的 recall 只有 0.023–0.205（pixel diffusion 0.322）；作者自己的匹配控制（同樣解碼器、同樣 8,192 次提案、只最小化觀測保真度）在全部五種條件上得到更低的整張影像 MSE，配對 bootstrap 信賴區間在零以下，說明學到的先驗改善的是標籤而非重建；可辨識性的正支撐與零密度前提在 512 位元上幾乎必然破裂；程式碼不可得。延伸提出六條可證偽線索：把 hypernetwork 換成對稱化的注意力耦合（$J_{ij}=\tfrac12(q_i^\top k_j+k_i^\top q_j)$，並預測取樣品質會因 $\delta J$ 修正變大而下降）、以「加噪 + 排序」取代 TEM 的 PRA 負樣本、VAR 的逐尺度能量與 energy-gated 修正步數、以 $|J_{ij}|$ 做 training-free 的注意力遮罩先驗、以能量做 zero-shot 候選重排（免微調而非免訓練）、以及把溫度掃描當成「能量在哪些區間才有作用」的診斷工具而非超參數。
+
+### 前一篇（2026-12-05）
 
 - **[Dino Forcing Flow Models（DF）— 2026-12-03：既然 $\phi(x)$ 是影像的確定性函數，就不該替它再開一條 ODE——讓網路在同一次前向裡預測凍結 DINOv2 的特徵，再把這個預測當成下一步的條件，時間域由共去噪的 $[0,1]^2$ 塌回 $[0,1]$，也不需要任何「先跑表徵、再跑影像」的噪聲排程。ImageNet 256² 的 latent 版（SiT 骨幹）在 100 個 epoch 到 FID 1.84、IS 259.2（REG 要 800 個 epoch 才到 1.80，RAE-DiT-XL 800 個 epoch 到 1.87），80 個 epoch 時 B/L/XL 分別由 33.00/18.80/17.20 降到 3.66/2.25/1.93，512² 是 3.11（REPA 11.05、SiT 20.45）；pixel 版（JiT 骨幹）200 個 epoch 的 DF-L 是 5.53、DF-XL 是 4.56（Latent Forcing-L 7.20、JiT-XL 12.71），加引導後 2.26/2.13。同一架構只換監督目標（無監督／像素／MAE／DINOv2）FID 是 12.96/11.93/7.97/2.25，證明「機制只值 6 點、內容才值錢」；代價是無條件與有條件只差 0.02 FID（其他方法 0.38–5.24）、recall 掉到 0.69，自條件已經替引導做掉大部分工作。Arijit Ghosh、Lucas Degeorge、Paul Couairon、Alexei A. Efros、Vicky Kalogeiton、David Picard，ENPC/IP Paris、École Polytechnique、UC Berkeley，arXiv:2610.11751v2（v2 於 2026-12-03；25 頁 cs.CV 預印本、無 Comments、未經同儕審查；程式碼 arijit-hub/dino_forcing 與 HF 權重已釋出）](papers/2026/2026-12/DF/AI_Daily_DF.md)**
 
