@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 245 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 246 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -12,6 +12,7 @@
 | ｜Anchored and Aging（DeepSink）：next-scale 自回歸的注意力匯不是排水口，而是模型回讀自己過去的通道 | [2612.01437](https://arxiv.org/abs/2612.01437) | [DeepSink](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md) |
 | ｜HyperIsing：把 Ising 耦合交給 hypernetwork——離散代碼上的能量模型，與「排序損失就夠了」的可辨識性 | [2611.37755](https://arxiv.org/abs/2611.37755) | [HyperIsing](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
+| ｜Probabilistic Transformers（ProbFormer）：不改任何權重，讓凍結的 Transformer 自己回報「哪一個 token 不確定」 | [2612.05810](https://arxiv.org/abs/2612.05810) | [ProbFormer](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md) |
 | ｜TACO-Zero：把多指令影片編輯變成逐區域注意力路由 | [2611.35430](https://arxiv.org/abs/2611.35430) | [TACO-Zero](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md) |
 
 ## 2026-11

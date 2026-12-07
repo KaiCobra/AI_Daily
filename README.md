@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-06**
+**Last Updated: 2026-12-07**
 
-📚 **[完整論文索引(245 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(246 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-06）
+## 已發布文章（2026-12-07）
+
+- **[Probabilistic Transformers for Generative Models（ProbFormer）— 2026-12-03：不改一個權重，把每個 token 升格成高斯，讓凍結的 Transformer 自己回報「哪裡不確定」——中心固定為原本的確定性特徵、只讓變異數沿注意力／正規化／殘差逐層傳遞，輸出逐位元不變。用傳播出的變異數挑最不穩的 token 做遮罩修正，SD3 在 OAO-AttackBench 的 VQAScore 0.650→0.665、VE HR 0.753→0.780、TIFA 0.604→0.629；在第 29 層對 token 抽樣（$\alpha=15$），FLUX 在 GenEval 的 DINO 距離 0.577→0.702、Vendi 2.817→3.871、MUSIQ 74.236→75.811。Hyunsoo Lee、Jihwan Kim、Sanghyeok Chu、Jin Young Choi、Sungsu Hur、Bohyung Han，首爾大學計算機視覺實驗室，arXiv:2612.05810v1（預印本、未列正式 venue；GitHub 倉庫僅有 README 骨架）。](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md)**
+
+本文推導 delta method 的逐運算元傳播規則（線性、逐元素非線性、gated 乘法的共變異數項、LayerNorm／RMSNorm 的完整 Jacobian、殘差），並把注意力的傳播拆成 logit 變異數、softmax 權重變異數與 value 變異數三段，化簡出 $u^{A}_{ij}=a_{ij}^{2}[(1-a_{ij})^{2}u^{S}_{ij}+\sum_{m\ne j}a_{im}^{2}u^{S}_{im}]$——當某鍵獨占注意力時 $u^A\to0$，等於說明注意力匯在數學上必然「很確定」。報告同時整理附錄 B 的 Proposition 1（遮罩修正的期望方向 $=-\sigma^2/(1-\sigma)^2\nabla D_\sigma$，只在理想分數假設下成立）、$K=4$ 候選的初始化與其 82% 相對標準誤、CFG 唯一保留的共變異數項，並標出六處保留：成本完全未報、四組超參數逐任務手調、WHOOPS! 上 VQAScore 0.793 反而低於基線 0.799、對角封閉的三處省略未量化、缺「同 $\rho$ 隨機遮罩」控制組、只在 DiT 上驗證。延伸提出六條可證偽線索：以 EBT 能量 Hessian 對角取代候選、以 JEPA predictor 殘差做物件級遮罩、VAR 的逐尺度不確定性、把逐層平均 $u^A$ 當溫度控制器、由分布熵自選 $\rho$、以及四組控制組的計算對照；並指出「VMG 的全域 $w^\star$ × ProbFormer 的空間遮罩」是最值得先試的一步。
+
+### 前一篇（2026-12-06）
 
 - **[Generative Energy-Based Modeling of Binary Data with Hypernetworks（HyperIsing）— 2026-11-27：把 Ising 的場與耦合交給 hypernetwork，讓係數隨「正在被評分的自旋組態」改變——能量因此不再是二次型（$J_{12}(z)=a z_3$ 就直接給出 $-a z_1z_2z_3$ 的三體項），但因為每個配置仍有自己的玻爾茲曼分佈，Metropolis 的詳細平衡照樣成立。訓練不需要 MCMC 負樣本：只要一個**對稱**的位元翻轉核加上排序損失 $\log(1+\exp[(\mathcal E^+-\mathcal E^-)/\tau])$，而附錄 A.5 證明它在人口極限下把能量釘在 $\mathcal E(s,y;c)=-\tau\log p_y(s)+C(y,c)$。MNIST（32 位元代碼 + 10 個標籤自旋）上分類 91.08–91.34%（同代碼 MLP 90.84%、線性探針 76.44%、像素 CNN 98.87%），條件生成 96.28%（Dense compact）／92.23%（Sparse8 small），50% 缺像素時聯合標籤 93.2% 對 MLP 的 69.0%；64×64 貓圖對原圖 FLD 40.68（64 位元，uniform 50.43、latent diffusion 50.56），但 pixel diffusion 的 19.41 全面更低，對重構 FLD 則以 4.49 取勝（512 位元）。Nicolas Armando Cabrera Carpio、Antonio Paes、Gabriel Pedro Lima Moyses Fernandes、Celso Jorge Villas-Boas、Tiago de Souza Farias，UFSCar／University of North Texas／Wernher von Braun／Innsbruck，arXiv:2611.37755v1（預印本、未列正式 venue；HamilGen 程式碼倉庫回傳 404）。](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md)**
 
