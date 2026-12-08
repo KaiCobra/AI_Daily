@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-07**
+**Last Updated: 2026-12-08**
 
-📚 **[完整論文索引(246 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(247 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-07）
+## 已發布文章（2026-12-08）
+
+- **[Denoising Predictive Coding（DPC）— 2026-12-04：不改損失、不改取樣器、不改架構，只把去噪梯度「從哪裡回到編碼器」切一刀——噪聲流建立在 $\mathrm{sg}(\mathbf{z}_t)$ 上，於是未來幀的損失只能經由更早的乾淨上下文塑造編碼器（context-only gradient），teacher forcing 的影片擴散模型因此同時長出 JEPA 的端到端表徵與生成模型的隨機性；Waymo 上 $\mathrm{AP}_L(16)$ 由凍結編碼器的 18.15 升到 19.87（端到端確定性為 17.17），RECON 的 ATE 由 1.257 降到 1.164，oracle $\mathrm{AP}_L$ 也由 56.91 升到 57.98。開滿梯度會崩塌（成功率 72.2%→44.1%、channel std 0.56→0.15），換成 SIGReg 只把 channel std 拉回 1.00、成功率反而最低（38.6%）；在低運動的機器人資料上另需一個 EMA 慢速目標（$d$ 從 0.999 到 0.99999），否則時間距離由 0.09 掉到 0.01（成功率 63.3% 對 72.2%）。從零預訓練 1.5B 的 DPC-WAM（4,478 小時、六來源、626,161 episode）在 RoboCasa-365 為 47.6%（atomic 82.8%）、RoboTwin 清潔場景 92.9%、RoboLab 24.7%（complex 20.0%）、真機 50 次 rollout 82.0%（$\pi_{0.5}$ 64.0%、Cosmos3-Edge 72.0%），是每個比較裡參數最少的模型。Dongwon Kim（KAIST）、Yeho Gwon、Gawon Seo、Jeany Son、Suha Kwak（POSTECH）、Ying Wang、Gaoyue Zhou（NYU），arXiv:2612.07941v1（cs.CV，2026-12-04，無 Comments 與 journal reference，未經同儕審查；專案頁、GitHub `kdwonn/DPC` 與 HF `kdwon/DPC` 皆已釋出）。](papers/2026/2026-12/DPC/AI_Daily_DPC.md)**
+
+本文先逐行拆解雙流遮罩（$C_b$ 看得到 $C_{\le b}$，$N_b$ 看得到 $C_{<b}$ 與自己、看不到自己的乾淨副本）與 Eq. 3 的 x-pred→velocity 換算 $\hat{\mathbf{v}}_t=(\mathbf{z}_t^{\tau}-\hat{\mathbf{z}}_t)/\tau$，再補一個論文沒給的解析論證：只用噪聲副本做線性去噪時最優殘差 $R(s)=s\tau^2/[(1-\tau)^2s+\tau^2]$ 對 latent 變異數 $s$ 單調遞增、在 $s\to0$ 時趨零，所以噪聲幀項的最小值就落在「latent 是常數」上——這是開滿梯度必然崩塌的機制，也是 context-only 梯度不需要正則化的理由。同時指出它只堵住通道維度、沒堵住時間維度：讓 $z_{t+1}\approx z_t$ 同樣能降低上下文項，這正是時間扁平化，而慢速目標以 BYOL 式非對稱堵住它（論文只報經驗結果，未給機制）。批判面標出十處：$\mathrm{AP}_L(16)$ 是 best-of-16、公平的端到端增益其實只有 +1.72、oracle 的 +1.07 無變異數、全篇無 seed（900 次試驗的二項標準誤約 1.5%，68.8 對 68.1 落在噪音內）、Table 2 基線來自各自 leaderboard 且未控制資料與算力、真機 50 次 rollout 的 82% 對 72% 約一個標準誤、RoboLab 的 total 其實輸給 DreamZero、SIGReg 只試兩個權重且對照組已崩塌、慢速目標 decay 跨四個數量級卻無掃描或凍結對照、以及「從零訓練」在主模型上仍以 DINOv3 初始化。延伸提出六條可證偽線索：把去噪殘差當免訓練能量做 best-of-N 重排、把 stop-gradient 改成 straight-through 閘門掃描 $g\in[0,0.25]$、把 context-only 梯度搬到 VAR 的尺度軸並量測「尺度扁平化」、用時間距離當免訓練 checkpoint 選擇器、把去噪器換成 EBT 讓停止有明確判據、以及用凍結的 DPC-WAM 當 on-policy RL 的獎勵模型；並指出這篇真正的貢獻是「訓練訊號的路由」這個視角，能把 REPA-E 的 VAE 喊停、SimSiam 的 stop-gradient 與 NVA 的測度改寫讀成同一類問題。
+
+### 前一篇（2026-12-07）
 
 - **[Probabilistic Transformers for Generative Models（ProbFormer）— 2026-12-03：不改一個權重，把每個 token 升格成高斯，讓凍結的 Transformer 自己回報「哪裡不確定」——中心固定為原本的確定性特徵、只讓變異數沿注意力／正規化／殘差逐層傳遞，輸出逐位元不變。用傳播出的變異數挑最不穩的 token 做遮罩修正，SD3 在 OAO-AttackBench 的 VQAScore 0.650→0.665、VE HR 0.753→0.780、TIFA 0.604→0.629；在第 29 層對 token 抽樣（$\alpha=15$），FLUX 在 GenEval 的 DINO 距離 0.577→0.702、Vendi 2.817→3.871、MUSIQ 74.236→75.811。Hyunsoo Lee、Jihwan Kim、Sanghyeok Chu、Jin Young Choi、Sungsu Hur、Bohyung Han，首爾大學計算機視覺實驗室，arXiv:2612.05810v1（預印本、未列正式 venue；GitHub 倉庫僅有 README 骨架）。](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md)**
 
