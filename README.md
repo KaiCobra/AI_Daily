@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-08**
+**Last Updated: 2026-12-10**
 
-📚 **[完整論文索引(247 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(248 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-08）
+## 已發布文章（2026-12-10）
+
+- **[Short Hops, Long Plans（Short-Hops）— 2026-12-07：JEPA 世界模型的長程失敗是兩個獨立事件，而解藥不是訓練而是換目標——HamJEPA 在 PushT 上把目標由 25 步推到 50／75 步，成功率由 92% 掉到 31% 與 17%，而把視野拉長到搆得著目標（$H=10$／$H=15$）反而更差（16.0／9.6%）；把世界模型換成真模擬器後可分開量：短視野下目標函數在視野外沒有解析度（五步視野配任務空間代價也只有 56%），長視野下誤差每四到五個 block 翻倍、$k$ 步 rollout 的 Jacobian 譜範數由 7.2 升到 22.7，而 CEM 收斂後的計畫有 33–42% 是「模型覺得比專家好、實際卻失敗」，其預測軌跡離最近真實編碼幀 4.2（$H=10$）、7.0（$H=15$），專家的只有 2.8／3.6。解法只改目標：在 4000 個訓練 episode 上每五步取幀建 $k=8$ 的圖，邊權不是潛在距離而是塊數 $w_{ij}=\max(\lVert s_i-s_j\rVert/d_1,\phi)$、$\phi=2$，把 Dijkstra 路徑上的第 $h=5$ 個節點當 waypoint，落地重編碼再規劃；PushT 50 步 29.2→70.0、75 步 15.3→63.0（三個 seed 全正，$p=3\cdot10^{-26}$／$5\cdot10^{-35}$），TwoRoom 75 步 88.8→99.5，LeWM 75 步 PushT 18.3→73.7、TwoRoom 41.0→85.0，Sub-JEPA 75 步 PushT 16→73、TwoRoom 34→95，25 步變動不到一點；代價是 CEM 呼叫 1.47／1.67 倍、牆鐘時間 +20%／+29%。潛在距離會飽和（$d(1)/d_{\mathrm{rand}}$ 在 HamJEPA PushT 是 0.42、LeWM PushT 0.25、LeWM TwoRoom 0.88），所以距離加總讓遠目標看起來近、也讓路徑一直換 episode；換成隨機 waypoint（19.5／9.8）比直接規劃還差，證明有用的是一條走得到的資料路徑。Tal Oved、Lior Wolf，特拉維夫大學，arXiv:2612.11606v1（cs.RO，2026-12-07，無 Comments 與 journal reference，未經同儕審查；GitHub `TalOved1/Short_Hops_WM` 已釋出 planner 與圖建構程式）。](papers/2026/2026-12/Short-Hops/AI_Daily_Short_Hops.md)**
+
+本文先把 HamJEPA 的 port-Hamiltonian 單步 $\hat s_{t+1}=s_t+\Delta t[(J-R(c_t))\nabla_s H+G\bar a_t]$ 與 CEM 目標 $\hat C_H(a)=\lVert\hat s_H(a)-s_g\rVert^2$ 寫清楚，再逐條拆解三個理論片段：Lipschitz 誤差界 $e_k\le L^ke_0+\bar w(L^k-1)/(L-1)$（量到的平方誤差每 block 成長 1.17–1.19，換算等效 $L\approx1.09$；兩個「構造上穩定」的版本——被動 port-Hamiltonian 與非擴張單調算子的 resolvent——單步誤差 0.21 對 0.047，直接無法規劃）、optimizer's curse 的偏誤 $\mathbb E[C-\hat C]=\sigma_H m_N$、$m_N\le\sqrt{2\ln N}$（$N=300$ 時上界 3.38、實際極值期望約 2.88，$N=1200$ 只到 3.77／3.30，正好解釋為何加樣本與集成在長視野上無效），以及短跳的聯合界 $P\ge(1-\delta)^N\ge1-N\delta$（關鍵一步是重編碼把 rollout 歸零，但編碼器把不同未來壓成同一個碼時假設失效）。報告同時整理「路徑權重是所需塊數的上界」這個設計保證（$n$ 條邊最多 $n$ 跳、權重至少 $n$）、TwoRoom 上高估短距離的副作用（五個 block 的配對有 72% 被提議 waypoint，而這正是 LeWM TwoRoom 在 25 步沒有增益的原因），以及十二個（模型，環境）配對裡 veto 的開關條件（$d_1$ 小於隨機配對距離一半時才啟用）。批判面標出六處：全部是模擬環境與不到 10M 參數的模型、沒有真機；「把目標往後推」不等於「需要多階段」的任務（作者自承沒測重排再推與有序操作）；資料減半或四分之一掉 6–17 點，覆蓋率是硬限制；路徑上的鄰居邊只有 85% 可跨，失敗幾乎都在長度超過半個 block 的邊；25 步上最多 7 點的損失無法排除，LeWM TwoRoom 的 seed 間差異（51／58／51）不小；$\phi$、$h$、$m$ 是在一個模型的留出 episode 上選的，跨模型沿用只被事後檢驗。延伸提出六條可證偽線索：把「塊數」換成能量並以 $\hat E+\lambda\sigma\sqrt{2\ln N}$ 做悲觀選擇、用 $\rho_{\mathrm{sat}}$ 當 JEPA 的可規劃視野指標、把粗到細的 waypoint 接力搬到 VAR 的尺度軸、以圖的覆蓋分數取代手工 veto、把 waypoint 注入 cross-attention 把兩次 CEM 壓成一次、以及檢驗影片世界模型與非 JEPA 潛在（RSSM、影片擴散 latent）是否也飽和；並指出這篇真正的貢獻是「表徵只用來選邊、資料只用來定價」這個切分。
+
+### 前一篇（2026-12-08）
 
 - **[Denoising Predictive Coding（DPC）— 2026-12-04：不改損失、不改取樣器、不改架構，只把去噪梯度「從哪裡回到編碼器」切一刀——噪聲流建立在 $\mathrm{sg}(\mathbf{z}_t)$ 上，於是未來幀的損失只能經由更早的乾淨上下文塑造編碼器（context-only gradient），teacher forcing 的影片擴散模型因此同時長出 JEPA 的端到端表徵與生成模型的隨機性；Waymo 上 $\mathrm{AP}_L(16)$ 由凍結編碼器的 18.15 升到 19.87（端到端確定性為 17.17），RECON 的 ATE 由 1.257 降到 1.164，oracle $\mathrm{AP}_L$ 也由 56.91 升到 57.98。開滿梯度會崩塌（成功率 72.2%→44.1%、channel std 0.56→0.15），換成 SIGReg 只把 channel std 拉回 1.00、成功率反而最低（38.6%）；在低運動的機器人資料上另需一個 EMA 慢速目標（$d$ 從 0.999 到 0.99999），否則時間距離由 0.09 掉到 0.01（成功率 63.3% 對 72.2%）。從零預訓練 1.5B 的 DPC-WAM（4,478 小時、六來源、626,161 episode）在 RoboCasa-365 為 47.6%（atomic 82.8%）、RoboTwin 清潔場景 92.9%、RoboLab 24.7%（complex 20.0%）、真機 50 次 rollout 82.0%（$\pi_{0.5}$ 64.0%、Cosmos3-Edge 72.0%），是每個比較裡參數最少的模型。Dongwon Kim（KAIST）、Yeho Gwon、Gawon Seo、Jeany Son、Suha Kwak（POSTECH）、Ying Wang、Gaoyue Zhou（NYU），arXiv:2612.07941v1（cs.CV，2026-12-04，無 Comments 與 journal reference，未經同儕審查；專案頁、GitHub `kdwonn/DPC` 與 HF `kdwon/DPC` 皆已釋出）。](papers/2026/2026-12/DPC/AI_Daily_DPC.md)**
 
