@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-10**
+**Last Updated: 2026-12-11**
 
-📚 **[完整論文索引(248 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(249 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-10）
+## 已發布文章（2026-12-11）
+
+- **[Rig Attention（RigAttn）— 2026-12-09：不改任何權重，只把鄰居相機的 key 重新標記到「它的射線在讀者畫面中會落到的位置」——共享注意力在 RoPE 上不是「不夠強」，而是把鄰居 token 疊到自己相同的位置，讓相同畫面成為聯合更新的固定點；在六鏡頭無重疊環上，seam correlation 0.824、MUSIQ 0.644（SpheRoPE 0.821／0.431），overall 0.80；nuScenes 上 MEt3R 0.306、KPM₄ 0.638 為所有方法最佳，FID 38.4、KID 0.011；代價是每台相機約 2.15 倍延遲與 +5.4 GB。Or Greenberg、Michael Green、Eran Kishon、Dan Levi、Dani Lischinski，希伯來大學與 GM AI Research，arXiv:2612.14551v1（cs.CV，2026-12-09，無 Comments 與 journal reference，未經同儕審查；專案頁有影片與 BibTeX，程式碼下載連結待確認）。](papers/2026/2026-12/RigAttn/AI_Daily_RigAttn.md)**
+
+本文先把 RoPE 的相對位置寫成 $\ell_{ij}=q_i^\top\mathcal R_{p_j-p_i}k_j/\sqrt d$，指出共享注意力失效的根因：每台相機都用同一個 $(t,y,x)$ 網格，鄰居在 $(i,j)$ 的 token 與讀者在 $(i,j)$ 的 token 取得相同旋轉；若內容相同，鄰居的 key/value 就是自己的複本，softmax 只會把權重分給相同的值，輸出完全不變，所以「相同畫面」是聯合更新的固定點。RigAttn 只重標記 key：以 calibration 把鄰居畫素射線 $d=R_nK_n^{-1}\tilde u$ 投到讀者畫面 $\pi_r(d)=\Pi(K_rR_r^\top d)$，重疊時放到投影點，畫面外以最近內點為錨做剛性網格延續，完全無重疊時整台平移一個中位偏移；自己與鄰居兩次 flash-attention 再用 log-sum-exp 精確合併，等價於一次 softmax，沒有新增任何權重。實驗覆蓋無重疊環、重疊環消融、nuScenes、逐視角 VACE 條件、不規則與窄縫 rig，以及 FLUX.1-dev 影像、LTX-2.3 音訊、Wan2.2／LTX-2.3／LongCat 三種影片骨幹。批判面標出七處：共光心假設是硬限制，寬基線與手持 rig 未測；完全沒有 calibration 敏感度掃描；training-free 仍有 2.15 倍延遲與每層每步的跨 GPU K/V 通訊；比較的 fine-tuned 基線跑在較小骨幹、overall 是相對正規化；seam correlation 偏亮度，gradient correlation 0.391 其實輸給 SpheRoPE 的 0.628 與 PanoWan 的 0.686；圖 5c 的逐視角控制依賴非因果的未來資訊，streaming 版本未驗證；程式碼是否釋出仍待確認。延伸提出六條可證偽線索：calibration 誤差預算、以 VGGT／MASt3R 做 calibration-free placement、depth-aware 寬基線、把 placement 搬到 VAR 的尺度軸、把 RigAttn 當 JEPA 的跨視角對齊器、以及 causal／streaming 版；並把 TACO-Zero 的路由、NVA 的計數、DeepSink 的回讀、RigAttn 的位置、AlignVid 的權重放在同一張「注意力介面」分類表。
+
+### 前一篇（2026-12-10）
 
 - **[Short Hops, Long Plans（Short-Hops）— 2026-12-07：JEPA 世界模型的長程失敗是兩個獨立事件，而解藥不是訓練而是換目標——HamJEPA 在 PushT 上把目標由 25 步推到 50／75 步，成功率由 92% 掉到 31% 與 17%，而把視野拉長到搆得著目標（$H=10$／$H=15$）反而更差（16.0／9.6%）；把世界模型換成真模擬器後可分開量：短視野下目標函數在視野外沒有解析度（五步視野配任務空間代價也只有 56%），長視野下誤差每四到五個 block 翻倍、$k$ 步 rollout 的 Jacobian 譜範數由 7.2 升到 22.7，而 CEM 收斂後的計畫有 33–42% 是「模型覺得比專家好、實際卻失敗」，其預測軌跡離最近真實編碼幀 4.2（$H=10$）、7.0（$H=15$），專家的只有 2.8／3.6。解法只改目標：在 4000 個訓練 episode 上每五步取幀建 $k=8$ 的圖，邊權不是潛在距離而是塊數 $w_{ij}=\max(\lVert s_i-s_j\rVert/d_1,\phi)$、$\phi=2$，把 Dijkstra 路徑上的第 $h=5$ 個節點當 waypoint，落地重編碼再規劃；PushT 50 步 29.2→70.0、75 步 15.3→63.0（三個 seed 全正，$p=3\cdot10^{-26}$／$5\cdot10^{-35}$），TwoRoom 75 步 88.8→99.5，LeWM 75 步 PushT 18.3→73.7、TwoRoom 41.0→85.0，Sub-JEPA 75 步 PushT 16→73、TwoRoom 34→95，25 步變動不到一點；代價是 CEM 呼叫 1.47／1.67 倍、牆鐘時間 +20%／+29%。潛在距離會飽和（$d(1)/d_{\mathrm{rand}}$ 在 HamJEPA PushT 是 0.42、LeWM PushT 0.25、LeWM TwoRoom 0.88），所以距離加總讓遠目標看起來近、也讓路徑一直換 episode；換成隨機 waypoint（19.5／9.8）比直接規劃還差，證明有用的是一條走得到的資料路徑。Tal Oved、Lior Wolf，特拉維夫大學，arXiv:2612.11606v1（cs.RO，2026-12-07，無 Comments 與 journal reference，未經同儕審查；GitHub `TalOved1/Short_Hops_WM` 已釋出 planner 與圖建構程式）。](papers/2026/2026-12/Short-Hops/AI_Daily_Short_Hops.md)**
 
