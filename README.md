@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-11**
+**Last Updated: 2026-12-12**
 
-📚 **[完整論文索引(249 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(250 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-11）
+## 已發布文章（2026-12-12）
+
+- **[Atlas — 2026-12-08：把「重建」與「生成」接成一條光譜——World Labs 的 14B 逐幀自迴歸擴散模型，用每 patch 一條射線的 RICE 把相機寫成注意力裡的相對變換 $q_iT_i^{-1}$、$k_jT_j^{\top}$，缺相機時乘上一個行列式為 $-1$ 的反射 $S=\mathrm{diag}(1,1,1,-1)$，使「無條件」與任何真實幾何至少隔 2，於是相機 CFG 不需要重訓；同一個模型在 Mip-NeRF 360 上把 2 張輸入的 LPIPS 從次佳 .469 壓到 .437、128 張壓到 .149（僅輸給可用全部視角長時優化的 Zip-NeRF .135），DL3DV-140 上 2 張 .355、128 張 .114，Orbia 生成基準總分 85.8（次佳 WorldCrafter-Fast 80.9，相機控制 93.3 對 85.8），Atlas-3D 在七個深度基準全勝、平均 AbsRel 25.5×10⁻³（π³X 29.1），4D 重建 LPIPS .189／.236 勝過專門的 4D 重建方法，AnyViewBench zero-shot 的 MIND 36.4（Vista4D 36.8）；訓練端用 double-sequence teacher forcing（相同 FLOPs 下 .311 對 diffusion forcing .319），推論端用 keyframe-first 階層 rollout 把 128 幀的上下文撐到數千幀，代價是視覺品質仍輸文字影片模型、AR 漂移未完全消除、程式碼與權重要到 2027 年初才釋出 (World Labs, arXiv:2612.12474，技術報告)](papers/2026/2026-12/Atlas/AI_Daily_Atlas.md)**
+
+本文先把「重建」與「生成」寫成同一條輸入約束光譜的兩端，指出兩者都只是在生成互相一致的 posed views，差別僅在輸入看得到多少；再把 Atlas 拆成三層：序列層（caption、scale anchors、views 共用一個 block 序列，$p(\mathbf b_{N+1:N+M}\mid\mathbf b_{1:N})=\prod_i p(\mathbf b_i\mid\mathbf b_{1:i-1})$，每個 block 有自己的噪聲等級，輸入是 $t=0$）、流層（rectified flow $z_t=(1-t)x+t\epsilon$、$x$-prediction、速度 $\hat v=(z_t-\hat x)/t$，損失先對每張 view 的 token 平均、再除以 $\max(t,t_{\min})^2$，時間步用隨解析度移位的 logit-normal $\mu(n)=1.1+2.1\ln(n/256)$）、與幾何層（RICE 對 query 乘 $T_i^{-1}$、key 乘 $T_j^{\top}$，分數只依賴 $T_i^{-1}T_j$，因此對全局 $SE(3)$ 不變；每個 patch 有自己的射線座標系，所以非 pinhole 鏡頭只改 pixel-to-ray 映射；缺相機的 null operator 用 $\lVert M-S\rVert_F^2=\lVert A-I_3\rVert_F^2+\lVert p\rVert^2+4\ge4$ 保證有 margin，且必須單邊放置，否則 $S^{-1}S=I$ 會抵消）。報告逐條拆解 teacher forcing 為何在訓練／推論對齊上勝過 diffusion forcing、RoPE 的 108 個通道如何依 $\ell_k=2\pi\Theta^{k/B}$ 與 $K_{\mathrm{active}}=\min(B,\lfloor B\ln(P/\pi)/\ln\Theta\rfloor+1)$ 分配給時間、行、列、尺度錨點如何在單張輸入時把平移誤差從 1.00 降到 .247、以及階層 rollout 如何在 2048 個 view 上把 LPIPS 從滑動窗的 .402 壓到 .219。批判面標出六處：teacher forcing 並非首創且雙向上界 .280 仍明顯優於 TF 的 .311、RICE 完整版（含 value 變換）在 14B 被省略而 Table 6 僅 5B／pinhole、Atlas-3D 的輸入幀數與解析度自選、Orbia 是新基準且由模型裁判、視覺品質落後文字影片模型的原因未拆解、以及無程式碼可重現。延伸提出四條可證偽線索：以 covisibility 當連續條件量測條件能量是否單調、把 RICE 的 per-token 群作用推廣成多條件合成、用 double-sequence 的乾淨／噪聲分離接上 DPC 的 context-only 梯度做生成＋JEPA 雙用途模型、以及把 keyframe cache 當時間版的 next-scale 並用 $S$ 的單邊反射做免訓練條件引導。
+
+### 前一篇（2026-12-11）
 
 - **[Rig Attention（RigAttn）— 2026-12-09：不改任何權重，只把鄰居相機的 key 重新標記到「它的射線在讀者畫面中會落到的位置」——共享注意力在 RoPE 上不是「不夠強」，而是把鄰居 token 疊到自己相同的位置，讓相同畫面成為聯合更新的固定點；在六鏡頭無重疊環上，seam correlation 0.824、MUSIQ 0.644（SpheRoPE 0.821／0.431），overall 0.80；nuScenes 上 MEt3R 0.306、KPM₄ 0.638 為所有方法最佳，FID 38.4、KID 0.011；代價是每台相機約 2.15 倍延遲與 +5.4 GB。Or Greenberg、Michael Green、Eran Kishon、Dan Levi、Dani Lischinski，希伯來大學與 GM AI Research，arXiv:2612.14551v1（cs.CV，2026-12-09，無 Comments 與 journal reference，未經同儕審查；專案頁有影片與 BibTeX，程式碼下載連結待確認）。](papers/2026/2026-12/RigAttn/AI_Daily_RigAttn.md)**
 
