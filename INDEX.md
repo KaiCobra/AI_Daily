@@ -1,18 +1,19 @@
 # 論文索引(全庫)
 
-共 250 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 251 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
 
 | 論文 | arXiv | 解析 |
 |---|---|---|
-| ｜Atlas：把「重建」與「生成」接成一條光譜——每 patch 一條射線的 RICE 相機編碼，與 14B 逐幀自迴歸擴散 | [2612.12474](https://arxiv.org/abs/2612.12474) | [Atlas](papers/2026/2026-12/Atlas/AI_Daily_Atlas.md) |
+| ｜Atlas：把「重建」與「生成」接成一條光譜——一個 14B 的逐幀自迴歸擴散模型，用每 patch 一條射線的 RICE 把相機變成注意力裡的相對變換 | [2612.12474](https://arxiv.org/abs/2612.12474) | [Atlas](papers/2026/2026-12/Atlas/AI_Daily_Atlas.md) |
 | ｜Give Me a Brake!（CEqM）：把「能量梯度」與「步長」拆成兩個量，讓顯式能量模型終於追上隱式版本 | [2611.36846](https://arxiv.org/abs/2611.36846) | [CEqM](papers/2026/2026-12/CEqM/AI_Daily_CEqM.md) |
 | ｜Dino Forcing Flow Models（DF）：不要替 DINO 再開一條 ODE——預測它，再用預測反過來條件化自己 | [2610.11751](https://arxiv.org/abs/2610.11751) | [DF](papers/2026/2026-12/DF/AI_Daily_DF.md) |
 | ｜Denoising Predictive Coding（DPC）：把 teacher forcing 的梯度切一刀，讓影片生成模型變成可端到端訓練的隨機 JEPA | [2612.07941](https://arxiv.org/abs/2612.07941) | [DPC](papers/2026/2026-12/DPC/AI_Daily_DPC.md) |
 | ｜Anchored and Aging（DeepSink）：next-scale 自回歸的注意力匯不是排水口，而是模型回讀自己過去的通道 | [2612.01437](https://arxiv.org/abs/2612.01437) | [DeepSink](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md) |
 | ｜HyperIsing：把 Ising 耦合交給 hypernetwork——離散代碼上的能量模型，與「排序損失就夠了」的可辨識性 | [2611.37755](https://arxiv.org/abs/2611.37755) | [HyperIsing](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md) |
+| ｜Likelihood Is Not Sample Quality：把「能量低＝樣本好」拆成「能量＋熵」，於是一個擬合出來的自由能 $F=E-\lambda S_{\rm l... | [2612.07252](https://arxiv.org/abs/2612.07252) | [Likelihood-FreeEnergy](papers/2026/2026-12/Likelihood-FreeEnergy/AI_Daily_Likelihood_FreeEnergy.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
 | ｜Probabilistic Transformers（ProbFormer）：不改任何權重，讓凍結的 Transformer 自己回報「哪一個 token 不確定」 | [2612.05810](https://arxiv.org/abs/2612.05810) | [ProbFormer](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md) |
 | ｜Rig Attention（RigAttn）：把相機標定寫進 RoPE 位置，讓凍結影片 Transformer 零訓練同步多鏡頭 | [2612.14551](https://arxiv.org/abs/2612.14551) | [RigAttn](papers/2026/2026-12/RigAttn/AI_Daily_RigAttn.md) |
