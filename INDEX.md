@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 252 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 253 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -19,6 +19,7 @@
 | ｜Probabilistic Transformers（ProbFormer）：不改任何權重，讓凍結的 Transformer 自己回報「哪一個 token 不確定」 | [2612.05810](https://arxiv.org/abs/2612.05810) | [ProbFormer](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md) |
 | ｜Rig Attention（RigAttn）：把相機標定寫進 RoPE 位置，讓凍結影片 Transformer 零訓練同步多鏡頭 | [2612.14551](https://arxiv.org/abs/2612.14551) | [RigAttn](papers/2026/2026-12/RigAttn/AI_Daily_RigAttn.md) |
 | ｜Short Hops, Long Plans：JEPA 世界模型的長程失敗有兩種，而解藥是「別讓潛在距離當尺」 | [2612.11606](https://arxiv.org/abs/2612.11606) | [Short-Hops](papers/2026/2026-12/Short-Hops/AI_Daily_Short_Hops.md) |
+| ｜Sphere Encoders for One-Step Text-to-Image Generation（S3）：一步生成不必是蒸餾出來的——讓模型在球面上「把自己的四步... | [2612.06311](https://arxiv.org/abs/2612.06311) | [SphereEncoders](papers/2026/2026-12/SphereEncoders/AI_Daily_SphereEncoders.md) |
 | ｜TACO-Zero：把多指令影片編輯變成逐區域注意力路由 | [2611.35430](https://arxiv.org/abs/2611.35430) | [TACO-Zero](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md) |
 
 ## 2026-11
