@@ -1,12 +1,13 @@
 # 論文索引(全庫)
 
-共 253 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 254 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
 
 | 論文 | arXiv | 解析 |
 |---|---|---|
+| ｜360°-JEPA: Latent Prediction Is All You Need：把相機旋轉在球面上的「保面積雙射」變成不需要深度、不需要遮擋推理的自監督預測目標—... | [2612.22573](https://arxiv.org/abs/2612.22573) | [360JEPA](papers/2026/2026-12/360JEPA/AI_Daily_360JEPA.md) |
 | ｜Atlas：把「重建」與「生成」接成一條光譜——一個 14B 的逐幀自迴歸擴散模型，用每 patch 一條射線的 RICE 把相機變成注意力裡的相對變換 | [2612.12474](https://arxiv.org/abs/2612.12474) | [Atlas](papers/2026/2026-12/Atlas/AI_Daily_Atlas.md) |
 | ｜Give Me a Brake!（CEqM）：把「能量梯度」與「步長」拆成兩個量，讓顯式能量模型終於追上隱式版本 | [2611.36846](https://arxiv.org/abs/2611.36846) | [CEqM](papers/2026/2026-12/CEqM/AI_Daily_CEqM.md) |
 | ｜Code as Pixels（CaP）：不改一個權重，把「精確控制」從潛在空間搬到像素空間——coding agent 在去噪中途寫 Python 改像素，凍結的 flow... | [2612.17346](https://arxiv.org/abs/2612.17346) | [CodeAsPixels](papers/2026/2026-12/CodeAsPixels/AI_Daily_CodeAsPixels.md) |

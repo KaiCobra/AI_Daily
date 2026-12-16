@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-15**
+**Last Updated: 2026-12-16**
 
-📚 **[完整論文索引(253 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(254 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-15）
+## 已發布文章（2026-12-16）
+
+- **[360°-JEPA — 2026-12-14：把「相機旋轉」變成一個免費的自監督訊號——在球面上，$R\in\mathrm{SO}(3)$ 是保立體角的雙射 $u\mapsto Ru$，不需要深度、也沒有遮擋，所以可以拿「被隨機旋轉、被遮罩的學生 ERP 全景」去預測「正立 EMA 教師沿同一條物理射線的稠密特徵」$t_i=\mathrm{LN}(\mathrm{bilinear}(Z_T,\pi(R_T^{-1}R_S u_i)))$，損失是立體角加權 $\mathcal L=D(M)+\lambda D(C)$（$w_i=\cos\phi_i$），連續版是 $\ell_1$ 回歸教師特徵、機率版是 $K=8192$ 原型的 cross-entropy；85k 全景一遍（2,656 步、1.2–1.5 GPU 小時、$<10$ GiB）、推論成本不變（335.81 GFLOPs），DINOv3-L 的極區 mIoU $19.72\to46.78$、深度 $\delta_1$ $67.25\to78.19$、傾斜檢索 R@1 $35.77\to45.87$，V-JEPA 2.1-L 的旋轉 mIoU $28.88\to46.69$（方向落差 $33.24\%\to3.09\%$）、極區 $3.66\to38.65$、射線匹配 $64.07^\circ\to19.47^\circ$；最關鍵的消融是「可見射線的跨幀搬運」貢獻 $+13.65$ 旋轉 mIoU 中的 $+13.06$，且遮罩率 $0\%$ 也能把旋轉分割從 $39.24$ 拉到 $48.82$；同一配方改善 16 個骨幹中的 15 個旋轉分割、六個 DINOv3 規模單調縮放到 6.7B（直立 $54.98$／旋轉 $54.49$，誤差只剩 $0.49$ 點），並能把 MTPano 任務蒸餾編碼器的極區 mIoU 再推 $+25.5$–$26.1$；代價是只處理繞固定光心的旋轉、戶外駕駛深度退步（DINOv3-L 的 Deep360 $\delta_1$ $9.36\to5.93$）、復原增益只有 0.2–0.4 dB（Yao Zhang、Yu Wu 等，Wuhan University／Zhongguancun Academy／DeepCybo／InternVL 團隊 Kai Chen、Zhaoyang Zeng，arXiv:2612.22573v1（44 頁、無 Comments、未經同儕審查的預印本；程式碼「將開源」尚未發布）](papers/2026/2026-12/360JEPA/AI_Daily_360JEPA.md)**
+
+本文先把球面幾何寫清楚：旋轉 $R$ 把學生射線 $u_i$ 映到教師射線 $u_i^T=R_T^{-1}R_S u_i$，對應的 ERP 座標變換 $\Phi_R=\pi\circ R_T^{-1}R_S\circ\pi^{-1}$ 的行列式是 $\cos\phi_S/\cos\phi_T$，各向異性 $\kappa_{\mathrm{shape}}=\log(\sigma_1/\sigma_2)$ 在極區發散，這正是「極區崩塌」的幾何來源；預測目標 $t_i=\mathrm{LN}(\mathrm{bilinear}(Z_T,\pi(R_T^{-1}R_S u_i)))$ 同時監督被遮與可見射線，立體角加權 $D(S)=\sum_{S}w_i\ell_i/\sum_{S}w_i$、$w_i=\cos\phi_i$、$\mathcal L=D(M)+0.5\,D(C)$；兩種參數化：$\ell^{\mathrm C}_i=\frac{1}{d}\lVert p_i-\mathrm{sg}(t_i)\rVert_1$ 與 $\ell^{\mathrm P}_i=-\sum_k\mathrm{sg}(q^T_{ik})\log q^S_{ik}$（8192 原型，DINO/iBOT centering 與 sharpening）；預測器等變性的理論界用 $U_R$ 等距加三角不等式 $\lVert U_R^{-1}P_R-U_{R'}^{-1}P_{R'}\rVert\le\lVert P_R-U_RT\rVert+\lVert P_{R'}-U_{R'}T\rVert$ 給出，但作者誠實指出這不保證丟掉 predictor 後的裸編碼器等變，所以另外直接量凍結編碼器的 token 餘弦（極區 $0.682$–$0.706\to0.926$）。實驗面整理 Table 2（EquiSSL、MAE、iBOT、Vanilla/Shared-rotation JEPA 全部在 $30$–$33$ 旋轉 mIoU 打轉）、Table 3 的 $2\times2$ 因子（目標形式與跨幀搬運近似無交互：跨幀增益 $+1.21\pm1.02$ 與 $+1.19\pm0.52$，交互項 $-0.02\pm0.93$；連續目標讓深度 $+2.16\pm0.79$、機率目標讓分割更好）、Table 5（可見射線 $+13.06\pm0.80$ vs 被遮 $+8.99\pm0.96$，yaw $+3.49$ 點、兩個水平傾斜軸 $+33.95/+34.57$ 點）、Table 8 的 39-checkpoint 排行榜（平面 ViT 直立強但極區 $17.55$–$19.72$，窄領域專家極區 $2.6$–$17.6$，適配後通用 ViT 極區 $46.78$）、16 骨幹泛化（DA3-Large 1.1 被適配打壞：深度 $-17.53$）與 Table 12 的縮放（21M 到 6.7B，跨幀減同幀的配對增益從 $+19.62$ 縮到 $+2.98$，飽和冪律外推 $54.31/55.87/79.67$ 實測誤差 $0.67/1.38/2.45$ 點）。批判面標出十處：標題的適用範圍只有旋轉群（作者自承平移、視差、動態場景未測）、基準自建且偽 GT、復原增益 0.2–0.4 dB、戶外深度退步（DINOv3-L Deep360 $9.36\to5.93$）與十次掃過也只回到 $7.5$／$5.9$、適配不是零訓練、DA3 失敗未解釋、大模型的「可見射線核心」只有 300M 級三 seed 證據、極區權重低卻報大幅改善需不加權對照、雙線性插值在極區是低通濾波且未與 spherical harmonic／相對旋轉注意力對照、未分離「學會」與「旋轉集成」。延伸提出十條可證偽線索：能量式 predictor 與 $\kappa_{\mathrm{shape}}$ 的關係、零樣本朝向估計（只用凍結預測器）、以相對旋轉注意力取代 bilinear、凍結 DINOv3 的 training-free 旋轉偏置、測試時旋轉集成、VAR 逐尺度射線對應、深度條件扭曲推廣到 360° 影片、射線誤差場當 verifier、把 $\kappa_{\mathrm{shape}}$ 當能量面條件、以及與 Sphere Encoders 的球面潛空間合流；與 repo 的 RigAttn（把鄰居 key 重新標記到讀者射線，注意力的「射線搬運」）與 SpheRoPE（球面 RoPE 免訓練全景生成）呼應。
+
+### 前一篇（2026-12-15）
 
 - **[Sphere Encoders（S3）— 2026-12-03：一步生成不必從蒸餾來，而是從球面上的自我壓縮來——把高噪聲視角 $v_{\rm hi}=f(v+\sigma\epsilon)$ 的監督目標由「訓練影像」換成「模型自己沿同一起點重噪、確定性地跑 $k=4$ 步的結果」，因為 $\cos(v_{\rm hi},v'_{\rm hi})\approx\sin^2\alpha+\cos^2\alpha\cos(v,v')$ 在 $\alpha\to90^\circ$ 時讓所有同 caption 的影像在輸入端重合，回歸到其中一張只能拿到它們的均值；在凍結 DINOv2-B 的 $32\times32\times768$ 潛空間上，918M 的 MMDiT 以單次前向、不用 guidance 取得 GenEval 0.82（TiM 0.66、Priming 0.82）、DPG 78.8、HPSv3 10.02，並用「canvas＋重噪到 $\alpha$＋單次重繪＋copy-back」做零樣本主體編輯（刪除／搬移／1.35×／0.7×／換背景，$\alpha=85^\circ$ 或 $87^\circ$）、塗抹式佈局控制（$80^\circ$）與 100 組自生成成對樣本擬合的逐 token 屬性場 $\phi(v)_i=\tfrac12(A^{+}(v_i)-A^{-}(v_i))$（ridge 閉式解）；Ruchit Rawal、Menglin Jia、Kaiyu Yue、Tom Goldstein，University of Maryland × Meta，arXiv:2612.06311v1（52 頁、CVPR 雙欄模板、無 Comments、未經同儕審查的預印本；權重已釋出、程式碼 coming soon）](papers/2026/2026-12/SphereEncoders/AI_Daily_SphereEncoders.md)**
 
