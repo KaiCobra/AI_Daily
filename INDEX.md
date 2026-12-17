@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 254 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 255 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -18,6 +18,7 @@
 | ｜Likelihood Is Not Sample Quality：把「能量低＝樣本好」拆成「能量＋熵」，於是一個擬合出來的自由能 $F=E-\lambda S_{\rm l... | [2612.07252](https://arxiv.org/abs/2612.07252) | [Likelihood-FreeEnergy](papers/2026/2026-12/Likelihood-FreeEnergy/AI_Daily_Likelihood_FreeEnergy.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
 | ｜Probabilistic Transformers（ProbFormer）：不改任何權重，讓凍結的 Transformer 自己回報「哪一個 token 不確定」 | [2612.05810](https://arxiv.org/abs/2612.05810) | [ProbFormer](papers/2026/2026-12/ProbFormer/AI_Daily_ProbFormer.md) |
+| ｜ReVARE（Scale-Routed Residual VARE）：把「這個尺度新增了什麼」寫成殘差，只在概念進入的那幾個尺度上擦除 | [2612.18026](https://arxiv.org/abs/2612.18026) | [ReVARE](papers/2026/2026-12/ReVARE/AI_Daily_ReVARE.md) |
 | ｜Rig Attention（RigAttn）：把相機標定寫進 RoPE 位置，讓凍結影片 Transformer 零訓練同步多鏡頭 | [2612.14551](https://arxiv.org/abs/2612.14551) | [RigAttn](papers/2026/2026-12/RigAttn/AI_Daily_RigAttn.md) |
 | ｜Short Hops, Long Plans：JEPA 世界模型的長程失敗有兩種，而解藥是「別讓潛在距離當尺」 | [2612.11606](https://arxiv.org/abs/2612.11606) | [Short-Hops](papers/2026/2026-12/Short-Hops/AI_Daily_Short_Hops.md) |
 | ｜Sphere Encoders for One-Step Text-to-Image Generation（S3）：一步生成不必是蒸餾出來的——讓模型在球面上「把自己的四步... | [2612.06311](https://arxiv.org/abs/2612.06311) | [SphereEncoders](papers/2026/2026-12/SphereEncoders/AI_Daily_SphereEncoders.md) |

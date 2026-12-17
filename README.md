@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-16**
+**Last Updated: 2026-12-17**
 
-📚 **[完整論文索引(254 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(255 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-16）
+## 已發布文章（2026-12-17）
+
+- **[ReVARE（Scale-Routed Residual VARE）— 2026-12-11：把 VAR 的「這個尺度新增了什麼」寫成殘差，再只在概念進入的那幾個尺度擦除——$\Delta_k=Z_k-\mathrm{sg}[P_k]$，$P_k=\Phi_{k-1\to k}(Z_{k-1})$ 是只保留前 $R_{k-1}$ 個 DCT 低頻係數（sinc 插值）的繼承先驗，所以 $\Delta_k=(I-\Phi)Z_k+\Phi(Z_k-Z_{k-1})$ 是「當前尺度的高頻細節」加「相鄰尺度的低頻語義變化」；路由分數 $s_k=\mathrm{RMS}(\hat\Delta^u_k-\hat\Delta^n_k)=\sqrt{2-2\cos\theta_k}$ 是兩個殘差方向的角距離，$\mathcal S=\{1,2,3\}\cup\mathrm{TopK}_2(s_k)$，損失 $\mathcal L=\lambda_{\mathrm{fce}}\mathcal L^{\mathcal S}_{\mathrm{FCE}}+\lambda_{\mathrm{res}}\mathcal L_{\mathrm{res}}+\lambda_{\mathrm{pre}}\mathcal L_{\mathrm{pre}}$（1.0／0.25／1.0）；在 Infinity-2B、50 對提示、500 步同預算下，NSFW Sen 177→7（S-VARE 9）、正常身體偵測 146→136（S-VARE 77），I2P／MMA／Ring-A-Bell 的 ASR 2.83%→0.38%、16.30%→1.60%、76.84%→1.35%，COCO FID 31.17→31.25，推論 1.633 s 不變（每步 15.13 s 對純 FCE 的 15.09 s）；消融：只 FCE 53.1%、只 $L_{\rm res}$ 15.6%、全尺度 40.6%、路由 9.4%；跨骨幹 Infinity-8B（ACCe 95.1→4.3）與 STAR-1024（75.0→3.7）都成立；代價是 $\mathcal S_0=\{1,2,3\}$ 與 TopK=2 手選、先驗只取前一尺度、物件擦除 ACCe 5.9% 低於 10% 隨機水準、只微調不訓練免費（Hongbo Xu、Xiaoyan Gu、Rong Yin、Jiang Zhou、Wu Liu，中科院信工所／UCAS／北航／中科大，AAAI 2027 主軌，arXiv:2612.18026v1，GitHub repo 只有空殼）](papers/2026/2026-12/ReVARE/AI_Daily_ReVARE.md)**
+
+本文先把 VAR 的殘差量化結構寫清楚：解碼端 $\hat F_k=\hat F_{k-1}+U_k(Q_k)$，粗尺度決定佈局、細尺度補細節，所以「概念在哪個尺度被寫入」是結構問題而不是隱喻；接著拆解軌跡重播（$Z^u_k=\mathcal M_\theta(R_{<k},c_u)$、$Z^n_k=\mathcal M_{\theta_0}(R_{<k},c_n)$，共用 neutral 提示產生的安全前綴）、DCT 先驗（$P_k[i,v]=\sum_{n\le R_{k-1}}B[n,v]c_n(i)$，DCT 域補零即理想低通插值，Infinity 的 $R_{k-1}/R_k\approx1/4$）、RMS 正規化、角距離路由、以及 $L_{\rm res}$／routed FCE／$L_{\rm pre}$ 三項損失，並附上 ASP 的距離衰減先驗（$\omega_{k,j}\propto e^{-\beta(k-j)}$、$\beta=0.7$）。實驗面整理 Table 1 的三類擦除、Table 2 的三個對抗集、Table 6 的五列消融、Table 8 的可訓練模組（CA 貢獻最大）、Table 9–10 的成本，以及 Table 11–12 的學習率與損失權重掃描。批判面標出七處：路由集合與 TopK 手選、ASP 只有短程測試、neutral 單一前綴、ACCe 5.9% 低於隨機、baseline 只比同預算、偵測器代理沒有置信區間、只微調不訓練免費。延伸提出八條可證偽線索：用 $s_k$ 當 training-free 的概念進入時刻偵測器、把 $\hat\Delta^u-\hat\Delta^n$ 當 per-scale 概念向量、把 $\|\Delta_k\|_{\rm RMS}^2$ 當能量函數接上自由能、把 $P_k$ 當 stop-gradient 繼承預測接上 JEPA／DPC、在選中尺度上做 attention key 的免訓練路由、用同模型畫 SACE 的 ISSA 與 ReVARE 的 $s_k$ 兩條曲線對照 Scale-0 與 S3–S4 的假設、把 ASP 的 $\beta,M$ 學起來、以及用軟路由 $w_k=s_k/\sum_j s_j$ 取代硬 TopK。
+
+### 前一篇（2026-12-16）
 
 - **[360°-JEPA — 2026-12-14：把「相機旋轉」變成一個免費的自監督訊號——在球面上，$R\in\mathrm{SO}(3)$ 是保立體角的雙射 $u\mapsto Ru$，不需要深度、也沒有遮擋，所以可以拿「被隨機旋轉、被遮罩的學生 ERP 全景」去預測「正立 EMA 教師沿同一條物理射線的稠密特徵」$t_i=\mathrm{LN}(\mathrm{bilinear}(Z_T,\pi(R_T^{-1}R_S u_i)))$，損失是立體角加權 $\mathcal L=D(M)+\lambda D(C)$（$w_i=\cos\phi_i$），連續版是 $\ell_1$ 回歸教師特徵、機率版是 $K=8192$ 原型的 cross-entropy；85k 全景一遍（2,656 步、1.2–1.5 GPU 小時、$<10$ GiB）、推論成本不變（335.81 GFLOPs），DINOv3-L 的極區 mIoU $19.72\to46.78$、深度 $\delta_1$ $67.25\to78.19$、傾斜檢索 R@1 $35.77\to45.87$，V-JEPA 2.1-L 的旋轉 mIoU $28.88\to46.69$（方向落差 $33.24\%\to3.09\%$）、極區 $3.66\to38.65$、射線匹配 $64.07^\circ\to19.47^\circ$；最關鍵的消融是「可見射線的跨幀搬運」貢獻 $+13.65$ 旋轉 mIoU 中的 $+13.06$，且遮罩率 $0\%$ 也能把旋轉分割從 $39.24$ 拉到 $48.82$；同一配方改善 16 個骨幹中的 15 個旋轉分割、六個 DINOv3 規模單調縮放到 6.7B（直立 $54.98$／旋轉 $54.49$，誤差只剩 $0.49$ 點），並能把 MTPano 任務蒸餾編碼器的極區 mIoU 再推 $+25.5$–$26.1$；代價是只處理繞固定光心的旋轉、戶外駕駛深度退步（DINOv3-L 的 Deep360 $\delta_1$ $9.36\to5.93$）、復原增益只有 0.2–0.4 dB（Yao Zhang、Yu Wu 等，Wuhan University／Zhongguancun Academy／DeepCybo／InternVL 團隊 Kai Chen、Zhaoyang Zeng，arXiv:2612.22573v1（44 頁、無 Comments、未經同儕審查的預印本；程式碼「將開源」尚未發布）](papers/2026/2026-12/360JEPA/AI_Daily_360JEPA.md)**
 
