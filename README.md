@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-17**
+**Last Updated: 2026-12-19**
 
-📚 **[完整論文索引(255 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(256 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-17）
+## 已發布文章（2026-12-19）
+
+- **[The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 $JE=\lVert J\rVert_F^2/d$，任務要的伸縮減去網路給的伸縮就是 JE deficit，三個旋鈕（低 JE 噪聲、更高供給、更細且一致的條件）都能降低 deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md)**
+
+本文把所有 push-forward 生成模型寫成 $G:z\mapsto x$，用 Hutchinson 估計 $JE_G(z)=\frac{1}{dK}\sum_k\lVert v_k^\top J(z)\rVert_2^2$ 量雅可比被拉伸多少。多模態資料從單模態高斯被拉出來需要大伸縮，而網路的平滑性偏差只供給小伸縮，差額就是 JE deficit。只改噪聲、1,000 步 pCN 搜尋就能把爛圖修好、把好圖弄壞；SiT、iMF、BigGAN、Drifting 四族的低 JE 噪聲都離訓練集更近；更大／訓練更久／更多步數／CFG／correction／truncation 都讓 JE 上升；WordNet 由粗到細條件化讓 SiT-S 的 FID@50K 從 96.3 降到 66.3，打亂標籤則無效；path stretch 在訓練前就能預測 20 個 autoencoder 的 SiT-XL FID（LOO Spearman 0.79，iFID 0.76）。CFG 被線性化為 $\sigma^2J_\omega=C_c+w(C_c-W)-wB$，對高 JE 噪聲作用最強（Preechakul, Efros et al., UC Berkeley／TUM／Tübingen／Kyutai，arXiv:2612.27729）
+
+### 前一篇（2026-12-17）
 
 - **[ReVARE（Scale-Routed Residual VARE）— 2026-12-11：把 VAR 的「這個尺度新增了什麼」寫成殘差，再只在概念進入的那幾個尺度擦除——$\Delta_k=Z_k-\mathrm{sg}[P_k]$，$P_k=\Phi_{k-1\to k}(Z_{k-1})$ 是只保留前 $R_{k-1}$ 個 DCT 低頻係數（sinc 插值）的繼承先驗，所以 $\Delta_k=(I-\Phi)Z_k+\Phi(Z_k-Z_{k-1})$ 是「當前尺度的高頻細節」加「相鄰尺度的低頻語義變化」；路由分數 $s_k=\mathrm{RMS}(\hat\Delta^u_k-\hat\Delta^n_k)=\sqrt{2-2\cos\theta_k}$ 是兩個殘差方向的角距離，$\mathcal S=\{1,2,3\}\cup\mathrm{TopK}_2(s_k)$，損失 $\mathcal L=\lambda_{\mathrm{fce}}\mathcal L^{\mathcal S}_{\mathrm{FCE}}+\lambda_{\mathrm{res}}\mathcal L_{\mathrm{res}}+\lambda_{\mathrm{pre}}\mathcal L_{\mathrm{pre}}$（1.0／0.25／1.0）；在 Infinity-2B、50 對提示、500 步同預算下，NSFW Sen 177→7（S-VARE 9）、正常身體偵測 146→136（S-VARE 77），I2P／MMA／Ring-A-Bell 的 ASR 2.83%→0.38%、16.30%→1.60%、76.84%→1.35%，COCO FID 31.17→31.25，推論 1.633 s 不變（每步 15.13 s 對純 FCE 的 15.09 s）；消融：只 FCE 53.1%、只 $L_{\rm res}$ 15.6%、全尺度 40.6%、路由 9.4%；跨骨幹 Infinity-8B（ACCe 95.1→4.3）與 STAR-1024（75.0→3.7）都成立；代價是 $\mathcal S_0=\{1,2,3\}$ 與 TopK=2 手選、先驗只取前一尺度、物件擦除 ACCe 5.9% 低於 10% 隨機水準、只微調不訓練免費（Hongbo Xu、Xiaoyan Gu、Rong Yin、Jiang Zhou、Wu Liu，中科院信工所／UCAS／北航／中科大，AAAI 2027 主軌，arXiv:2612.18026v1，GitHub repo 只有空殼）](papers/2026/2026-12/ReVARE/AI_Daily_ReVARE.md)**
 
