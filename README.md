@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-19**
+**Last Updated: 2026-12-20**
 
-📚 **[完整論文索引(256 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(257 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-19）
+## 已發布文章（2026-12-20）
+
+- **[EAAR（Entropy-Adaptive Acceptance Relaxation）— 2026-12-06：投機解碼放寬驗證時，別只問「機率夠高嗎」——熵決定局部半徑 $K_j=\lfloor 1+(K_{\max}-1)h_j\rfloor$ 與質量門檻 $\rho_j=\rho_{\min}+\Delta\rho/(1+e^{(h_j-\mu)/s})$，候選必須同時落在 embedding 鄰域 $\mathcal N_j=\mathrm{TopK}_{K_j}\{-d(v,x_j^\star)\}$ 且 $M_j=\sum_{v\in\mathcal N_j}P_j(v)\ge\rho_j$ 才被接受，另有以 $\lambda P_j(\hat x_j)/M_j$ 擲幣的放寬分支；COCO 上 3.69× Step Compression（CLIP 33.12、FID 31.69，基線 31.31／30.79），PartiPrompts 最高 4.80×，消融顯示「熵排程＋鄰域成員」是 CLIP 主要來源，純機率接受最快（4.15×）卻 CLIP 最低（31.34）；代價是只有一個視覺骨幹、超參數來源不明、沒有多 seed、CAG@4 只是短期軌跡診斷（Zhenbang Ren、Jingyu Li 等，USTC／合肥綜合性國家科學中心 AI 研究院／電子科大／浙江大華，AAAI 2027，arXiv:2612.09566v1）](papers/2026/2026-12/EAAR/AI_Daily_EAAR.md)**
+
+本文先把投機解碼的接受問題寫成 $P_j=P_\theta(\cdot\mid x_{<i}\circ\hat x_{i:j-1})$ 與 $a^{\rm loc}_j=\mathbb 1[\hat x_j=x_j^\star\vee((\hat x_j\in\mathcal N_j)\wedge(M_j\ge\rho_j))]$，指出視覺 token 的低資訊密度讓「換一個代碼」常常等價，但等價只在一個局部區域內成立，所以驗證要從一維（機率）變成二維（不確定性 × 支持度）：歸一化熵 $h_j=H(P_j)/\log|\mathcal V|$ 不直接接受候選，只排程鄰域半徑與質量門檻；成員資格用凍結 embedding 的餘弦距離 $d(u,v)=1-\cos(e_u,e_v)$ 以 target argmax 為中心取 TopK，質量 $M_j$ 檢查 target 在這個局部區域放了多少機率；放寬分支只重新考慮「鄰域內但質量不足」的拒絕，$p^{\rm rel}_j=\mathrm{clip}(\lambda P_j(\hat x_j)/(M_j+\epsilon),0,1)$，永不離開鄰域。報告補充一個等價寫法：令 $E(v)=-\log P_j(v)$、$F_j=-\log M_j$、$\tau_j=-\log\rho_j$，硬閘門即「$F_j\le\tau_j$」的自由能上界判據，放寬分支即 $\lambda e^{F_j-E(\hat x_j)}$ 的 Boltzmann 比值。實驗面整理 Table 1 的 COCO／PartiPrompts、Table 2 的 Q→F 位移（COCO NFE −13.74%、ΔFID +3.39）、Table 3 的七列消融（A2 硬閘門 CLIP 31.80→32.81）、Table 4 的 EAGLE-2 轉移（macro τ +2.04%）與 Fig. 4 的 CAG@4（0.4817 對 0.3558／0.3617）；目標骨幹 Lumina-mGPT，GSD／LANTERN++ 為同管線重現。批判面標出七處：單一視覺骨幹、超參數在 Supplement 未公開、CLIP 增益只有 0.5–1.3、Fig. 1 的綠線在高熵區反而下降（排程可能過鬆）、鄰域被 top-1 錯誤主導、未測 next-scale VAR（Infinity）與 masked 生成、EAGLE-2 增益太小。延伸提出七條可證偽線索：用學過的能量頭取代 embedding 幾何、Infinity 的逐尺度 $K_{\max},\rho_{\min}$ 與 ReVARE 的概念進入尺度、以 DeepSink 的 attention sink 回讀當免訓練 draft、用 $h_j$ 調 attention 溫度或 $K_j$ 當注意力預算、把 $\mathcal N_j$ 換成 JEPA 的 latent 球（接 Dino Forcing Flow）、與 SJD-SV 的 subsequence joint likelihood 做複合閘門、以及用 $M_j$ 做 zero-shot 的 draft 長度自適應。
+
+### 前一篇（2026-12-19）
 
 - **[The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 $JE=\lVert J\rVert_F^2/d$，任務要的伸縮減去網路給的伸縮就是 JE deficit，三個旋鈕（低 JE 噪聲、更高供給、更細且一致的條件）都能降低 deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md)**
 

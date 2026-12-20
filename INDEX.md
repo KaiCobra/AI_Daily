@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 256 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 257 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -14,6 +14,7 @@
 | ｜Dino Forcing Flow Models（DF）：不要替 DINO 再開一條 ODE——預測它，再用預測反過來條件化自己 | [2610.11751](https://arxiv.org/abs/2610.11751) | [DF](papers/2026/2026-12/DF/AI_Daily_DF.md) |
 | ｜Denoising Predictive Coding（DPC）：把 teacher forcing 的梯度切一刀，讓影片生成模型變成可端到端訓練的隨機 JEPA | [2612.07941](https://arxiv.org/abs/2612.07941) | [DPC](papers/2026/2026-12/DPC/AI_Daily_DPC.md) |
 | ｜Anchored and Aging（DeepSink）：next-scale 自回歸的注意力匯不是排水口，而是模型回讀自己過去的通道 | [2612.01437](https://arxiv.org/abs/2612.01437) | [DeepSink](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md) |
+| ｜EAAR（Entropy-Adaptive Acceptance Relaxation）：投機解碼放寬驗證時，別只問「機率夠高嗎」——先問「這個 token 在 targe... | [2612.09566](https://arxiv.org/abs/2612.09566) | [EAAR](papers/2026/2026-12/EAAR/AI_Daily_EAAR.md) |
 | ｜HyperIsing：把 Ising 耦合交給 hypernetwork——離散代碼上的能量模型，與「排序損失就夠了」的可辨識性 | [2611.37755](https://arxiv.org/abs/2611.37755) | [HyperIsing](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md) |
 | ｜The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 ... | [2612.27729](https://arxiv.org/abs/2612.27729) | [JE-Deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md) |
 | ｜Likelihood Is Not Sample Quality：把「能量低＝樣本好」拆成「能量＋熵」，於是一個擬合出來的自由能 $F=E-\lambda S_{\rm l... | [2612.07252](https://arxiv.org/abs/2612.07252) | [Likelihood-FreeEnergy](papers/2026/2026-12/Likelihood-FreeEnergy/AI_Daily_Likelihood_FreeEnergy.md) |
