@@ -2,17 +2,21 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-20**
+**Last Updated: 2026-12-21**
 
-📚 **[完整論文索引(257 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(258 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-20）
+## 已發布文章（2026-12-21）
+
+- **[PixelPrism — 2026-12-16：像素空間的「粗分支＋細節分支」——凍結的 512 像素擴散模型決定低頻語義，只有 250M 的 prism 分支在 4×4 元素上加高頻細節；兩分支靠池化推導的閉式時間步對應 $t'=\frac{t}{r-(r-1)t}$（係數 $c_t=1-t+t/r$）在同一個 Euler 迴圈同步去噪，$L^2$ 速度誤差精確拆成 $\lVert\hat v^H-v^H\rVert^2=\frac{1}{c_t^2}\lVert\hat v^L-v^L\rVert^2+\lVert Q(\hat v^H-v^H)\rVert^2$；1K 上 pFID$_{4o}$ 14.40（DeCo 直接生成 22.61、patch-32 23.76），池化回 512 與 DeCo 樣本一致 36.99 dB，1.89 s 比 DeCo@1024 的 3.91 s 快 2.1×；4K 上 160.42 s 對 PRX-Pixel 直接生成的 1163.11 s（7.3×），一致性 38.85 dB（DemoFusion 20.51 dB）；預覽即凍結 base 樣本，prism 只花 82 H100 小時；代價是只適用像素擴散（SDXL／FLUX 隱空間未測）、細節輸給 DeCo-FT@1024（10.93）、高解析度只用 1,000 提示評估且無人類研究、3B in-house base 與 2K 資料不公開、無程式碼（Lehan Yang、Haitian Zheng、Zhifei Zhang、Zhe Lin、Sheng Li 等，University of Virginia／Adobe Research／UC San Diego，arXiv:2612.27478v1，cs.CV）](papers/2026/2026-12/PixelPrism/AI_Daily_PixelPrism.md)**
+
+本文先推導兩個核心關係：池化平均 $r^2$ 個獨立噪聲讓 $A(\varepsilon^H)=\varepsilon^L/r$，除以係數和 $c_t=1-t+t/r$ 後 $x^L_{t'}=A(x^H_t)/c_t$ 是標準噪聲等級的低解析度圖，時間對應 $t'=\frac{t}{r-(r-1)t}\iff t=\frac{r t'}{1+(r-1)t'}$（與 SD3 的 resolution shift 同族，但由池化推出、不需調參）；再由 $v^L=(r-1)x^L+rM(v^H)=\varepsilon^L-x^L$ 得 $M(e)=\frac{t'}{t}e^L$、$\lVert Me\rVert^2=r^2\lVert e^L\rVert^2$，因 $\frac{rt'}{t}=\frac{1}{c_t}$ 而得到 loss 精確拆分——塊均值項即低解析度 FM loss（權重 $1/c_t^2$ 在 $t\to1$ 時趨向 $r^2$，噪聲越大責任越偏低頻），細節項 $\lVert Qe\rVert^2$ 交給 prism。prism 以零初始化殘差 $\hat x^H_0=\mathrm{up}(\hat x^L_0)+R_\theta(x^H_t,t,s)$ 預測，每個 coarse token 拆成 $r^2$ 個 children（16×16 px）、child 內以 4×4 元素工作、對 children 做自注意力（token 數與 base 相同，1K 時注意力配對降 16×）；LR blur 解決 base 樣本偏平滑的分佈偏移。實驗面整理 Table 1 的 1K 全比較（PixelPrism 1.89 s／pFID$_{4o}$ 14.40／Cons 36.99 dB，PixelPrism$_7$ 1.33 s，DeCo-FT@1024 pFID 10.93 但 Cons 13.14）、Table 2 的五種 base 與 2K／4K（PRX-Pixel 2K 6.2×、4K 7.3×，DemoFusion 一致性 20.51–21.45 dB）、Table 3／4 消融（高解析度時間格讓 Cons 掉到 19.02 dB、重噪 NFE 加倍且 pFID 31.61、讀 token 而非像素 24.30→25.88、PiT 塊勝 DiT 塊、$w_R=4$ 過衝 2.81→5.33），以及 Fig. 4 的從頭訓練 1.4× 算力。批判面標出九處：只適用像素擴散、prompt 對齊被 base 鎖死、細節非 SOTA、參考式指標與小樣本 patch FID、一致性只看塊均值、LR blur 非分佈對齊最佳解、可重現性、4K 套兩次細節退化、殘差塊均值造成的非零漂移。延伸提出七條可證偽線索：VAR 的尺度間時間對應與尺度殘差頭、$\lVert Qe\rVert^2$ 當零參數高頻能量（自適應深度／細節子空間能量引導）、用細節能量調製 children 注意力（LoopFit RAM 的跨解析度版本）、JEPA 版 prism（預測 momentum teacher 的高解析度特徵）、免訓練版本（對照 LoopHR）、prism 作為跨域零-shot 通用高頻先驗、以及預覽作為 speculative 的資源分配。
 
 - **[EAAR（Entropy-Adaptive Acceptance Relaxation）— 2026-12-06：投機解碼放寬驗證時，別只問「機率夠高嗎」——熵決定局部半徑 $K_j=\lfloor 1+(K_{\max}-1)h_j\rfloor$ 與質量門檻 $\rho_j=\rho_{\min}+\Delta\rho/(1+e^{(h_j-\mu)/s})$，候選必須同時落在 embedding 鄰域 $\mathcal N_j=\mathrm{TopK}_{K_j}\{-d(v,x_j^\star)\}$ 且 $M_j=\sum_{v\in\mathcal N_j}P_j(v)\ge\rho_j$ 才被接受，另有以 $\lambda P_j(\hat x_j)/M_j$ 擲幣的放寬分支；COCO 上 3.69× Step Compression（CLIP 33.12、FID 31.69，基線 31.31／30.79），PartiPrompts 最高 4.80×，消融顯示「熵排程＋鄰域成員」是 CLIP 主要來源，純機率接受最快（4.15×）卻 CLIP 最低（31.34）；代價是只有一個視覺骨幹、超參數來源不明、沒有多 seed、CAG@4 只是短期軌跡診斷（Zhenbang Ren、Jingyu Li 等，USTC／合肥綜合性國家科學中心 AI 研究院／電子科大／浙江大華，AAAI 2027，arXiv:2612.09566v1）](papers/2026/2026-12/EAAR/AI_Daily_EAAR.md)**
 
 本文先把投機解碼的接受問題寫成 $P_j=P_\theta(\cdot\mid x_{<i}\circ\hat x_{i:j-1})$ 與 $a^{\rm loc}_j=\mathbb 1[\hat x_j=x_j^\star\vee((\hat x_j\in\mathcal N_j)\wedge(M_j\ge\rho_j))]$，指出視覺 token 的低資訊密度讓「換一個代碼」常常等價，但等價只在一個局部區域內成立，所以驗證要從一維（機率）變成二維（不確定性 × 支持度）：歸一化熵 $h_j=H(P_j)/\log|\mathcal V|$ 不直接接受候選，只排程鄰域半徑與質量門檻；成員資格用凍結 embedding 的餘弦距離 $d(u,v)=1-\cos(e_u,e_v)$ 以 target argmax 為中心取 TopK，質量 $M_j$ 檢查 target 在這個局部區域放了多少機率；放寬分支只重新考慮「鄰域內但質量不足」的拒絕，$p^{\rm rel}_j=\mathrm{clip}(\lambda P_j(\hat x_j)/(M_j+\epsilon),0,1)$，永不離開鄰域。報告補充一個等價寫法：令 $E(v)=-\log P_j(v)$、$F_j=-\log M_j$、$\tau_j=-\log\rho_j$，硬閘門即「$F_j\le\tau_j$」的自由能上界判據，放寬分支即 $\lambda e^{F_j-E(\hat x_j)}$ 的 Boltzmann 比值。實驗面整理 Table 1 的 COCO／PartiPrompts、Table 2 的 Q→F 位移（COCO NFE −13.74%、ΔFID +3.39）、Table 3 的七列消融（A2 硬閘門 CLIP 31.80→32.81）、Table 4 的 EAGLE-2 轉移（macro τ +2.04%）與 Fig. 4 的 CAG@4（0.4817 對 0.3558／0.3617）；目標骨幹 Lumina-mGPT，GSD／LANTERN++ 為同管線重現。批判面標出七處：單一視覺骨幹、超參數在 Supplement 未公開、CLIP 增益只有 0.5–1.3、Fig. 1 的綠線在高熵區反而下降（排程可能過鬆）、鄰域被 top-1 錯誤主導、未測 next-scale VAR（Infinity）與 masked 生成、EAGLE-2 增益太小。延伸提出七條可證偽線索：用學過的能量頭取代 embedding 幾何、Infinity 的逐尺度 $K_{\max},\rho_{\min}$ 與 ReVARE 的概念進入尺度、以 DeepSink 的 attention sink 回讀當免訓練 draft、用 $h_j$ 調 attention 溫度或 $K_j$ 當注意力預算、把 $\mathcal N_j$ 換成 JEPA 的 latent 球（接 Dino Forcing Flow）、與 SJD-SV 的 subsequence joint likelihood 做複合閘門、以及用 $M_j$ 做 zero-shot 的 draft 長度自適應。
 
-### 前一篇（2026-12-19）
+### 前一篇（2026-12-20）
 
 - **[The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 $JE=\lVert J\rVert_F^2/d$，任務要的伸縮減去網路給的伸縮就是 JE deficit，三個旋鈕（低 JE 噪聲、更高供給、更細且一致的條件）都能降低 deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md)**
 
