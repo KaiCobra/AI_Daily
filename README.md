@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-21**
+**Last Updated: 2026-12-22**
 
-📚 **[完整論文索引(258 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(259 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-21）
+## 已發布文章（2026-12-22）
+
+- **[SP-AR: Learning Spatial-Pyramid Visual Representations for Autoregressive Image Generation — 2026-12-18：把「全域 token 因果生成＋三級區域 token 平行預測」寫進同一個 1D 序列——$1\times1$ 全域 $N_1=16$ 個＋$2\times2/4\times4/8\times8$ 區域每格 $N_s=(8,4,2)$ 個，共 240 token，因式分解 $p_\theta(\bm z\mid y)=[\prod_j p_\theta(z^{(1)}_j\mid\bm z^{(1)}_{<j},y)]\prod_{s=2}^{4}p_\theta(\bm z^{(s)}\mid\bm z^{(<s)},y)$，循序深度 $N_1+3=19$（平鋪要 240）；encoder 與 AR 以 STE 端到端聯合訓練＋decoder 端 DINOv2 對齊＋FDPT Fréchet 分布對齊 post-training；ImageNet 256² 上 SP-AR-L gFID 1.21／IS 283.1（表中最低）、同骨架平鋪基線 38.06→27.10、吞吐 4.43→49.57 samples/s（11.2×）、對 VAR-d30 2.72×、SP-AR-B 峰值僅 2.02 GB；512² 上 gFID 1.71；級內 masked 精修（33 步）可把 27.10 拉到 22.50，說明級內總相關性真實存在（Jinhua Zhang、Shuhang Gu 等，UESTC／中科院／同濟，ICLR 2027 正會論文，arXiv:2612.30465v1，程式 Apache 2.0 與三組權重已開源；只做 ImageNet 類別條件、無 seed、gFID 增益大部分來自同組 FDPT）](papers/2026/2026-12/SPAR/AI_Daily_SPAR.md)**
+
+本文推導金字塔的四分樹結構（$C_s=4^{s-1}$、每級 $C_sN_s$ 個 token）、STE 上下文 $\tilde{\bm h}_i=\bm\pi_i+\operatorname{sg}(\bm h_i-\bm\pi_i)$ 如何讓 AR loss 只經由前綴反傳 tokenizer、stage-wise teacher forcing 的兩條輸入式（全域 shifted、區域 $[y,\bm z^{(<s)},\bm q^{(s)}_{\mathrm{AR}}]$）、等權交叉熵 $\mathcal L^{\mathrm{hier}}_{\mathrm{AR}}$ 與 $\mathcal L_{\mathrm{E2E}}=\mathcal L_{\mathrm{rec}}+0.1\,\mathcal L^{\mathrm{hier}}_{\mathrm{AR}}+\lambda_{\mathrm{align}}\mathcal L_{\mathrm{align}}$、DINOv2 餘弦對齊，以及 FDPT 的 STE 全 codebook 分配與 Frechet 距離 $d_t=\lVert\bm\mu_t-\bm\mu_r\rVert^2+\operatorname{tr}(\Sigma_t+\Sigma_r-2(\Sigma_r^{1/2}\Sigma_t\Sigma_r^{1/2})^{1/2})$；並指出 $N_s\equiv1$ 時級總數 $1,4,16,64$ 退化為 VAR 尺度序列，即「1D tokenizer 上的 VAR＋全域因果前綴」。批判面標出七處：主結果依賴同組 FDPT（11.44→4.60）、只有類別條件、訓練 150 epoch×8 GPU、級內條件獨立讓 gFID 多 4.7%–17%、感受野非嚴格局部、無 seed、VAR 吞吐比較跨模型規模。延伸提出六條可證偽線索：以能量變異數估計級內 TC 決定精修輪數、把 SSG／ReVARE 尺度引導搬到格內 token、以 JEPA 共識 predictor 取代級內條件獨立、用 EBR 能量或 DINO 誤差做 training-free 早停、級別溫度／CFG 排程與注意力熵調度、凍結模型下「只換全域／只換區域」的零樣本按級編輯與洩漏率量測。
+
+### 前一篇（2026-12-21）
 
 - **[PixelPrism — 2026-12-16：像素空間的「粗分支＋細節分支」——凍結的 512 像素擴散模型決定低頻語義，只有 250M 的 prism 分支在 4×4 元素上加高頻細節；兩分支靠池化推導的閉式時間步對應 $t'=\frac{t}{r-(r-1)t}$（係數 $c_t=1-t+t/r$）在同一個 Euler 迴圈同步去噪，$L^2$ 速度誤差精確拆成 $\lVert\hat v^H-v^H\rVert^2=\frac{1}{c_t^2}\lVert\hat v^L-v^L\rVert^2+\lVert Q(\hat v^H-v^H)\rVert^2$；1K 上 pFID$_{4o}$ 14.40（DeCo 直接生成 22.61、patch-32 23.76），池化回 512 與 DeCo 樣本一致 36.99 dB，1.89 s 比 DeCo@1024 的 3.91 s 快 2.1×；4K 上 160.42 s 對 PRX-Pixel 直接生成的 1163.11 s（7.3×），一致性 38.85 dB（DemoFusion 20.51 dB）；預覽即凍結 base 樣本，prism 只花 82 H100 小時；代價是只適用像素擴散（SDXL／FLUX 隱空間未測）、細節輸給 DeCo-FT@1024（10.93）、高解析度只用 1,000 提示評估且無人類研究、3B in-house base 與 2K 資料不公開、無程式碼（Lehan Yang、Haitian Zheng、Zhifei Zhang、Zhe Lin、Sheng Li 等，University of Virginia／Adobe Research／UC San Diego，arXiv:2612.27478v1，cs.CV）](papers/2026/2026-12/PixelPrism/AI_Daily_PixelPrism.md)**
 
