@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 259 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 260 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -27,6 +27,7 @@
 | ｜Short Hops, Long Plans：JEPA 世界模型的長程失敗有兩種，而解藥是「別讓潛在距離當尺」 | [2612.11606](https://arxiv.org/abs/2612.11606) | [Short-Hops](papers/2026/2026-12/Short-Hops/AI_Daily_Short_Hops.md) |
 | ｜Sphere Encoders for One-Step Text-to-Image Generation（S3）：一步生成不必是蒸餾出來的——讓模型在球面上「把自己的四步... | [2612.06311](https://arxiv.org/abs/2612.06311) | [SphereEncoders](papers/2026/2026-12/SphereEncoders/AI_Daily_SphereEncoders.md) |
 | ｜TACO-Zero：把多指令影片編輯變成逐區域注意力路由 | [2611.35430](https://arxiv.org/abs/2611.35430) | [TACO-Zero](papers/2026/2026-12/TACO-Zero/AI_Daily_TACO-Zero.md) |
+| ｜WorldFlow（States Before Pixels）：先把「世界狀態」在 V-JEPA 2.1 的原生表徵空間用球面 flow matching 生成出來，再在 ... | [2612.35523](https://arxiv.org/abs/2612.35523) | [WorldFlow](papers/2026/2026-12/WorldFlow/AI_Daily_WorldFlow.md) |
 
 ## 2026-11
 

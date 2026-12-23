@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-22**
+**Last Updated: 2026-12-23**
 
-📚 **[完整論文索引(259 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(260 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-22）
+## 已發布文章（2026-12-23）
+
+- **[WorldFlow / States Before Pixels — 2026-12-21：先把「世界狀態」在 V-JEPA 2.1 原生表徵空間用球面 Riemannian flow matching 生成、再在 VAE 空間渲染——token 落在零均值、半徑 $\sqrt{1664}$ 的超球面 $\mathcal{M}_R$ 上，沿測地線 $\bm s_t=\cos(t\omega)\bm s_0+t\operatorname{sinc}(t\omega)\bm l$ 做切空間 $v$-prediction，Jacobi 權重 $w_i=\operatorname{sinc}^2((1-t)\omega_i)$ 校正正曲率縮放，時間步 $\mu=\tfrac12\ln(NC/4096)\approx3.84$；歐氏 FM＋$v$ 100k 步 FVD 仍 233，球面 RFM＋$v$ 在各 checkpoint 最低；FVD 83.57 對同資料同步數 LTX-2.3 續訓基線 103.25，VBench 語義分 83.00（全表最高）對 Open-Sora 2.0 80.12；去提示 DINO 相似度 0.98、去狀態 0.36，同一狀態零訓練換外觀並解出 depth／光流／分割／DensePose／骨架，低光全黑場景仍有結構；代價是 3× 取樣、22B 骨幹、內部資料不開源（Tianxing Wu、Xin Tao、Pengfei Wan、Ziwei Liu 等，NTU S-Lab／KlingAI Research／HKU，arXiv:2612.35523v1）](papers/2026/2026-12/WorldFlow/AI_Daily_WorldFlow.md)**
+
+本文推導為何 V-JEPA token 零通道均值、範數 $\sqrt C$（非仿射 LayerNorm）而落在 $\mathcal{M}_R=\{\mathbf z:\mathbf 1^\top\mathbf z=0,\|\mathbf z\|=R\}$、歐氏線性插值為何「穿過球面內部」（Geometric Interference）、源分布 $\bm\epsilon_1=R\,P\bm g/\|P\bm g\|$ 的均勻性、Eq. 5 測地線速度為何處處切於流形（$\bm s_t\cdot\bm v_t=0$）、Eq. 6 的 Jacobi 權重如何把大角度 token 的切殘差壓小（$\omega\to0$ 時回到歐氏）、Eq. 7 以有效維度 $NC\approx8.95\times10^6$ 把 $\mu$ 推到 3.84、Eq. 10 三條 guidance 分支為何可先合再投（$\Pi$ 線性）、renderer 的 state token timestep=0 與共享物理座標 RoPE，以及 $\sigma_{\max}=0.8$ 噪聲增廣為何「不告訴網路 $\sigma$」；批判面標出十處：3× 取樣作者自承、不可重現、評測者即作者、壓縮破壞語義只有一個壓縮器（V-RAE）為證、沒有與「同預算訓練更久」分開、小模型未測、toy 只是經驗觀察、球面 CFG 在 $w=4$ 退化到 93.89 無分析、外觀編輯只靠 DINO 相似度、狀態誤差傳播未量測；延伸提出六條可證偽線索：球面 Langevin 的 EBT-WF（並預測 $\omega$ 分布偏寬、以 $F=E-\lambda\mathbb E[\omega]$ rerank）、V-JEPA predictor 先提議、flow 只生成切空間殘差、VAR 式狀態金字塔（$1\times1\times1664$ 全域碼當最粗尺度）、以 per-block AdaLN 調製取代 joint attention 把 3× 壓回去、凍結 renderer 上的 JEPA 一致性 guidance、以及「重抽狀態 0.76 對去提示 0.98」說明 seeding 比 guidance 更重要。
+
+### 前一篇（2026-12-22）
 
 - **[SP-AR: Learning Spatial-Pyramid Visual Representations for Autoregressive Image Generation — 2026-12-18：把「全域 token 因果生成＋三級區域 token 平行預測」寫進同一個 1D 序列——$1\times1$ 全域 $N_1=16$ 個＋$2\times2/4\times4/8\times8$ 區域每格 $N_s=(8,4,2)$ 個，共 240 token，因式分解 $p_\theta(\bm z\mid y)=[\prod_j p_\theta(z^{(1)}_j\mid\bm z^{(1)}_{<j},y)]\prod_{s=2}^{4}p_\theta(\bm z^{(s)}\mid\bm z^{(<s)},y)$，循序深度 $N_1+3=19$（平鋪要 240）；encoder 與 AR 以 STE 端到端聯合訓練＋decoder 端 DINOv2 對齊＋FDPT Fréchet 分布對齊 post-training；ImageNet 256² 上 SP-AR-L gFID 1.21／IS 283.1（表中最低）、同骨架平鋪基線 38.06→27.10、吞吐 4.43→49.57 samples/s（11.2×）、對 VAR-d30 2.72×、SP-AR-B 峰值僅 2.02 GB；512² 上 gFID 1.71；級內 masked 精修（33 步）可把 27.10 拉到 22.50，說明級內總相關性真實存在（Jinhua Zhang、Shuhang Gu 等，UESTC／中科院／同濟，ICLR 2027 正會論文，arXiv:2612.30465v1，程式 Apache 2.0 與三組權重已開源；只做 ImageNet 類別條件、無 seed、gFID 增益大部分來自同組 FDPT）](papers/2026/2026-12/SPAR/AI_Daily_SPAR.md)**
 
