@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-23**
+**Last Updated: 2026-12-24**
 
-📚 **[完整論文索引(260 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(261 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-23）
+## 已發布文章（2026-12-24）
+
+- **[CoTAG（Code-space Training for Autoregressive Generation）— 2026-12-12：視覺自迴歸生成器不必「先渲染再評分」——把像素 reward 一次性用 ListNet 蒸餾進離散的 BSQ 代碼空間，因為 GRPO 只用組內相對排序，而「凍結 RM 的誤差 98.0% 是 prompt 級偏置、組均值相減時精確消去」，像素端 20 次重渲染的排序翻轉率卻是 68.8%；rank-fidelity 恆等式 $\ell_g=\lVert\widehat{\bm z}_g-\bm z_g\rVert^2=2(1-\rho_g)$ 推出優勢誤差界 $\lVert\mathbf a(\widehat{\mathbf r})-\mathbf a(\mathbf y)\rVert/\sqrt{K-1}\le d(\widehat{\mathbf r})+\sqrt{2(1-\rho_g)}+d(\mathbf y)$ 與准入準則 $\rho_{\rm pg}^{\rm code}>\widehat\rho_{\rm pg}^{\rm pixel}$，之後 Render-Free GRPO 與逐 token 多教師 on-policy 蒸餾（MOPD，$\hat A_t=\mathrm{clip}(\mathrm{sg}[\log\pi_{T(c)}(x_t)-\log\pi_\theta(x_t)],-5,5)$）全程不解碼；在 UniAR-SFT 9B＋凍結 SD3 renderer 上，單一 reward 專家 283.8h→72.5h（3.9×）、完整管線 352.6h→175.7h（2×），MOPD 1,000 步取得 HPSv2 0.298→0.310、GenEval 0.811→0.834、LongText 0.859→0.873、DPG 84.12→85.57、OneIG 0.752→0.812（+8.0%），九個 reward 專家的 seesaw 也在附錄被量化；代價是只有單一骨幹、HPSv2 仍輸 AR-DPO 0.315、RM 蒸餾仍需各渲染一次、MOPD 步數正文與附錄 Fig. 10 不一致（Chao Tang、Yunhai Tong 等，北京大學多媒體語意分析實驗室 MSAL，arXiv:2612.20154v1（21 頁、cs.CV、無 Comments，未經同儕審查的預印本；程式碼 github.com/Multimedia-Semantic-Analytics-Lab/CoTAG，權重未公開說明）](papers/2026/2026-12/CoTAG/AI_Daily_CoTAG.md)**
+
+本文先說明 LLM 的 RLHF／GRPO／OPD 都直接在 policy 的輸出 token 上算分，而視覺 AR 的 BSQ 代碼就是 policy 的輸出、SD3 renderer 只是下游的隨機函數 $I=\mathcal{D}(\mathbf x;\omega)$，所以 reward 應定義在 renderer 期望值 $\bar R(c,\mathbf x)=\mathbb E_\omega[R_{\rm pixel}(c,\mathcal{D}(\mathbf x;\omega))]$ 上；接著以 $\rho_g=\widehat{\bm z}_g^\top\bm z_g$、$L_{\rm rank}=2(1-\rho_{\rm pg})$、優勢方向差距 $d(\mathbf r)=\lVert\mathbf v-\bm z\rVert$（$P=I_K-\mathbf 1\mathbf 1^\top/K$、$\mathbf a=P\mathbf r/(s+\varepsilon_0)$）與 Cauchy–Schwarz 的梯度界 $\lVert\widehat{\mathbf g}-\mathbf g_y\rVert^2\le(K^{-1}\sum_i\lVert\mathbf h_i\rVert^2)\lVert\widehat{\mathbf a}-\mathbf a_y\rVert^2/K$ 推導 Code RM 只需「組內保序」，並在 2,000 個 prompt×4 候選×20 次渲染上量測（Spearman 0.7484→0.8876、優勢符號一致 0.8364→0.9215、相對優勢誤差 0.4833→0.2476、方向差距 0.2922 對 0.2934 統計上無差別）；Code RM 是以文字 token＋攤平 BSQ 代碼為輸入、從頭訓練的 16 層 Transformer，用 listwise ListNet $\mathcal L=-\sum_g\sum_k p_k^*\log p_k$ 一次學完（HPS 173k／OCR 39k／GenEval 10k rollout）；MOPD 以 one-hot 領域路由教師、逐 token 對數似然差當密集優勢 $\mathcal L_{\rm MOPD}=-\mathbb E[\sum_t\hat A_t\log\pi_\theta(x_t)]$，避開組標準化。批判面標出十處：單一 9B 骨幹且 Code RM 依賴 token 結構（VAR next-scale／masked 未測）、HPSv2 輸 AR-DPO、RM 蒸餾仍要渲染、MOPD 步數矛盾（1,000 vs 16,000 checkpoint）、附錄 Fig. 9 真實像素 HPSv2 約 11k 步到峰後回落而 Code RM 仍緩升（reward hacking 徵兆）、組偏置消去的前提在 Stage 2 不成立、one-hot 路由需領域標籤、基線超參數未對齊且未做等牆鐘對照、單次 run 無 seed、OCR 專家與 LongText 評測同源。延伸提出七條可證偽線索：凍結 Code RM 當免費 verifier 做 best-of-$N$／VAR 逐尺度 rerank／EAAR 第三維、把 RM 視為 $-E$ 的離散 EBT（接 HyperIsing 的 Ising 耦合與 CEqM）、以 ReVARE 的尺度殘差 $\Delta_k$ 做逐尺度 credit、以 JEPA／DINO 特徵一致性當 reward 老師、把 $\hat A_t$ 當免訓練的 cross-attention logit 偏置（接 RigAttn／TACO-Zero／AlignVid）、以能量當 GRPO 組基準、RM 跨骨幹遷移的 zero-shot verifier。
+
+### 前一篇（2026-12-23）
 
 - **[WorldFlow / States Before Pixels — 2026-12-21：先把「世界狀態」在 V-JEPA 2.1 原生表徵空間用球面 Riemannian flow matching 生成、再在 VAE 空間渲染——token 落在零均值、半徑 $\sqrt{1664}$ 的超球面 $\mathcal{M}_R$ 上，沿測地線 $\bm s_t=\cos(t\omega)\bm s_0+t\operatorname{sinc}(t\omega)\bm l$ 做切空間 $v$-prediction，Jacobi 權重 $w_i=\operatorname{sinc}^2((1-t)\omega_i)$ 校正正曲率縮放，時間步 $\mu=\tfrac12\ln(NC/4096)\approx3.84$；歐氏 FM＋$v$ 100k 步 FVD 仍 233，球面 RFM＋$v$ 在各 checkpoint 最低；FVD 83.57 對同資料同步數 LTX-2.3 續訓基線 103.25，VBench 語義分 83.00（全表最高）對 Open-Sora 2.0 80.12；去提示 DINO 相似度 0.98、去狀態 0.36，同一狀態零訓練換外觀並解出 depth／光流／分割／DensePose／骨架，低光全黑場景仍有結構；代價是 3× 取樣、22B 骨幹、內部資料不開源（Tianxing Wu、Xin Tao、Pengfei Wan、Ziwei Liu 等，NTU S-Lab／KlingAI Research／HKU，arXiv:2612.35523v1）](papers/2026/2026-12/WorldFlow/AI_Daily_WorldFlow.md)**
 

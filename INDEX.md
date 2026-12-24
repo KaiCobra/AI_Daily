@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 260 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 261 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -11,6 +11,7 @@
 | ｜Atlas：把「重建」與「生成」接成一條光譜——一個 14B 的逐幀自迴歸擴散模型，用每 patch 一條射線的 RICE 把相機變成注意力裡的相對變換 | [2612.12474](https://arxiv.org/abs/2612.12474) | [Atlas](papers/2026/2026-12/Atlas/AI_Daily_Atlas.md) |
 | ｜Give Me a Brake!（CEqM）：把「能量梯度」與「步長」拆成兩個量，讓顯式能量模型終於追上隱式版本 | [2611.36846](https://arxiv.org/abs/2611.36846) | [CEqM](papers/2026/2026-12/CEqM/AI_Daily_CEqM.md) |
 | ｜Code as Pixels（CaP）：不改一個權重，把「精確控制」從潛在空間搬到像素空間——coding agent 在去噪中途寫 Python 改像素，凍結的 flow... | [2612.17346](https://arxiv.org/abs/2612.17346) | [CodeAsPixels](papers/2026/2026-12/CodeAsPixels/AI_Daily_CodeAsPixels.md) |
+| ｜CoTAG: Post-Training Visual Autoregressive Models in Native Code Space：把像素 reward 一次性蒸餾進離散 BSQ 代碼空間，GRPO 與逐 token 多教師 on-policy 蒸餾全程不解碼，單一專家快 3.9× | [2612.20154](https://arxiv.org/abs/2612.20154) | [CoTAG](papers/2026/2026-12/CoTAG/AI_Daily_CoTAG.md) |
 | ｜Dino Forcing Flow Models（DF）：不要替 DINO 再開一條 ODE——預測它，再用預測反過來條件化自己 | [2610.11751](https://arxiv.org/abs/2610.11751) | [DF](papers/2026/2026-12/DF/AI_Daily_DF.md) |
 | ｜Denoising Predictive Coding（DPC）：把 teacher forcing 的梯度切一刀，讓影片生成模型變成可端到端訓練的隨機 JEPA | [2612.07941](https://arxiv.org/abs/2612.07941) | [DPC](papers/2026/2026-12/DPC/AI_Daily_DPC.md) |
 | ｜Anchored and Aging（DeepSink）：next-scale 自回歸的注意力匯不是排水口，而是模型回讀自己過去的通道 | [2612.01437](https://arxiv.org/abs/2612.01437) | [DeepSink](papers/2026/2026-12/DeepSink/AI_Daily_DeepSink.md) |
