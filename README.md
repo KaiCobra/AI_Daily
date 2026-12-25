@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-24**
+**Last Updated: 2026-12-25**
 
-📚 **[完整論文索引(261 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(262 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-24）
+## 已發布文章（2026-12-25）
+
+- **[Image Key Steering — 2026-12-22：多模態 LLM 的文字→圖像注意力裡，Key 幾乎只剩「與輸入無關的先驗」，Value 卻一路累積個體資訊——把深層圖像 Key 的殘差放大 $\alpha$ 倍（免訓練、只靠一次校準前向），幻覺 CHAIR$_I$ 15.2→9.8、MMVP 3.33→12.0、MME 1529.9→1556.6（Yiyang Liu、Ying Nian Wu 等，UMKC／Meta／Purdue／UCLA／UNT，arXiv:2612.36056v1，ICLR 2027 投稿 #7062）](papers/2026/2026-12/ImageKeySteering/AI_Daily_ImageKeySteering.md)**
+
+本文用 ANOVA 式分解 $h=\mu+r$ 逐層拆開 MLLM 解碼器裡圖像側的 Key 與 Value，得到兩個不對稱：Key 由共用先驗 $\mu_K$ 主導（$\eta_{\rm prior,K}>78\%$，對 Gaussian 噪聲、純色塊圖的餘弦 > 0.90，即 input-agnostic），Value 由個體殘差 $r_V$ 主導且深層達 72–76\%；Key 殘差 $E_{\rm res,K}$ 約第 14 層（Qwen2VL 第 16 層）見頂後衰減，而 Value 殘差在同樣的深層最富——形成「路由—內容缺口」。干預只有一行：$\tilde h_K=\mu_K+\alpha r_K$（$\alpha>1$，只改深層），能量上約等於 $\|\tilde h_K\|^2\approx E_{\rm prior}+\alpha^2E_{\rm res}$、殘差占比 $\rho\to\alpha^2\rho/(1-\rho+\alpha^2\rho)$，logit 上 $z/\sqrt d=q^\top\mu_K/\sqrt d+\alpha q^\top r_K/\sqrt d$ 即「先驗偏置勢固定、個體勢降溫」。實驗面整理 Table 1–5 與 S1–S9：四個模型十個 benchmark 全面上升（LLaVA-1.5-13B MME 1529.9→1556.6、VILA-13B 1552.6→1578.6、Qwen2VL-7B 1690.9），只改 Key 有效、只改 Value 無效，壓抑或放大先驗都變差，淺層干預直接崩壞（MME 1359.6 vs 1556.6），整體縮放 $1.5h_K$ 只銳化不做細分，配範數的跨圖殘差回到基線（1504.9/56.8 vs 1520.6/61.4），COCO 校準幾乎不掉點；不對稱由 $W_K$ 在解碼器內製造（ViT 殘差 61.0\% → Key 先驗 88\%）。批判面標出十二處：標題的 T2I 是理解而非生成、一般 benchmark 增益小、7B 的 MMVP 基線 3.33 異常低（13B 24.7 與 MMVP 原論文一致）、先驗「結構偏置」只用方向證明、$\alpha$ 與校準仍 transductive、RoPE 前後不一致、模型只到 13B、單一 seed、與 token pruning 的互動未測、程式碼只有 LICENSE、姊妹作 K-PCD 未互比。延伸提出七條可證偽線索：逐 head 用自由能選 $\alpha^\star$、query-adaptive $P_qr_K$ 加溫、參考圖殘差放大做零樣本編輯、VAR 逐尺度的 $\rho_k$ 曲線（接 DeepSink）、量 JEPA predictor 的 $\eta_{\rm prior}$ 解釋「常數預測誤差幾乎相同」、用 Base/Steer 的 attention mass 與熵當免費 verifier、把 $\mu_K$ 當新模型通用的零樣本 steering vector。
+
+### 前一篇（2026-12-24）
 
 - **[CoTAG（Code-space Training for Autoregressive Generation）— 2026-12-12：視覺自迴歸生成器不必「先渲染再評分」——把像素 reward 一次性用 ListNet 蒸餾進離散的 BSQ 代碼空間，因為 GRPO 只用組內相對排序，而「凍結 RM 的誤差 98.0% 是 prompt 級偏置、組均值相減時精確消去」，像素端 20 次重渲染的排序翻轉率卻是 68.8%；rank-fidelity 恆等式 $\ell_g=\lVert\widehat{\bm z}_g-\bm z_g\rVert^2=2(1-\rho_g)$ 推出優勢誤差界 $\lVert\mathbf a(\widehat{\mathbf r})-\mathbf a(\mathbf y)\rVert/\sqrt{K-1}\le d(\widehat{\mathbf r})+\sqrt{2(1-\rho_g)}+d(\mathbf y)$ 與准入準則 $\rho_{\rm pg}^{\rm code}>\widehat\rho_{\rm pg}^{\rm pixel}$，之後 Render-Free GRPO 與逐 token 多教師 on-policy 蒸餾（MOPD，$\hat A_t=\mathrm{clip}(\mathrm{sg}[\log\pi_{T(c)}(x_t)-\log\pi_\theta(x_t)],-5,5)$）全程不解碼；在 UniAR-SFT 9B＋凍結 SD3 renderer 上，單一 reward 專家 283.8h→72.5h（3.9×）、完整管線 352.6h→175.7h（2×），MOPD 1,000 步取得 HPSv2 0.298→0.310、GenEval 0.811→0.834、LongText 0.859→0.873、DPG 84.12→85.57、OneIG 0.752→0.812（+8.0%），九個 reward 專家的 seesaw 也在附錄被量化；代價是只有單一骨幹、HPSv2 仍輸 AR-DPO 0.315、RM 蒸餾仍需各渲染一次、MOPD 步數正文與附錄 Fig. 10 不一致（Chao Tang、Yunhai Tong 等，北京大學多媒體語意分析實驗室 MSAL，arXiv:2612.20154v1（21 頁、cs.CV、無 Comments，未經同儕審查的預印本；程式碼 github.com/Multimedia-Semantic-Analytics-Lab/CoTAG，權重未公開說明）](papers/2026/2026-12/CoTAG/AI_Daily_CoTAG.md)**
 
@@ -156,14 +162,15 @@
 
 本文推導局部流匹配、雙尺度歷史與跨尺度畫布座標，對照 Wavefront 的延遲—品質折衷，並檢視消融、重複紋理指標、預印本狀態與復現限制。
 
-### 前一篇（2026-11-25）
+---
+
+## 今日閱讀
+
+### （2026-11-25）
 - **[Graph2Scene: Relation-Aware Text-to-Image Generation with Graph-Guided Diffusion Model — 2026-11-25：以 Qwen3-VL 建圖，將物件節點和關係邊轉成凍結 FLUX.1 的 cross/self-attention masks，免訓練強化複雜互動；ConceptMix 關係準確率 0.84 vs Regional Prompt 0.59，但 1024² 推論 101.28 秒，較基線 75.17 秒；Peizheng Li 等，arXiv:2611.30964v1，尚未核實正式 venue。](papers/2026/2026-11/Graph2Scene/AI_Daily_Graph2Scene.md)**
 
 本文推導圖遮罩與自適應控制時長，檢視 VLM evaluator、結果變異與 warm-up 成本；並連結 Regional Prompting，提出 EBT 能量、JEPA 互動預測與 VAR 尺度調度的研究延伸。
 
----
-
-## 今日閱讀
 - **[Plan Big, Paint Small: Semantic-Aware Computation Allocation for Efficient Autoregressive Video Generation — 2026-11-24：將大型模型用於自回歸影片的開場與內容變化，小型模型延續其餘片段；在指定單卡 VBench 設定下報告 3.02× DiT 加速、語意差 +0.01（95% CI −0.22 至 +0.26）。計時不含 VAE，端到端加速為 2.34×；BigSmall-Fast 達 3.77×，但動態光流下降 9.8%。作者 Yixuan Luo、Yanjing Li；arXiv 預印本 v1，未列正式 venue，arXiv:2611.28402。](papers/2026/2026-11/plan-big-paint-small/AI_Daily_Plan_Big_Paint_Small.md)**
 
 本文解析免訓練的 planner–renderer 分工、特徵變化觸發與跨模型 KV cache，並連結 Self Forcing、SRDiffusion、SDVG。延伸提出以 JEPA 預測誤差觸發規劃器、將分工搬到 VAR 尺度生成，以及用 EBT 能量做推論時算力門控。
