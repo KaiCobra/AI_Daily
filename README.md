@@ -2,17 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-25**
+**Last Updated: 2026-12-27**
 
-📚 **[完整論文索引(262 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(263 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-25）
+## 已發布文章（2026-12-27）
 
-- **[Image Key Steering — 2026-12-22：多模態 LLM 的文字→圖像注意力裡，Key 幾乎只剩「與輸入無關的先驗」，Value 卻一路累積個體資訊——把深層圖像 Key 的殘差放大 $\alpha$ 倍（免訓練、只靠一次校準前向），幻覺 CHAIR$_I$ 15.2→9.8、MMVP 3.33→12.0、MME 1529.9→1556.6（Yiyang Liu、Ying Nian Wu 等，UMKC／Meta／Purdue／UCLA／UNT，arXiv:2612.36056v1，ICLR 2027 投稿 #7062）](papers/2026/2026-12/ImageKeySteering/AI_Daily_ImageKeySteering.md)**
+- **[Where Safety Lives in Joint Attention — 2026-12-21：MM-DiT 的 joint attention 裡，不安全語義搭的是 K–V「內容專車」而不是 Q–K「路線」——把六個模態投影對逐一做 slice-wise activation patching，發現 $K_iV_i$、$K_tV_t$ 最能把生成拉回安全且集中在少數 block；只在 SD3-M 的 Top-8 block 對 $K_tV_t$ 掛 LoRA，I2P\* 攻擊成功率 0.260→0.060、FID 15.4（全域 QKV 17.2）、可訓練矩陣約只有九分之一，並揭露「patching 強 ≠ fine-tuning 可靠」的落差（Wenchao Zhang、Wei Mi、Xiaodan Zhang 等，中科院信息工程所／中科院大學／Alibaba Group，AAAI-27 錄取，arXiv:2612.34704v1）](papers/2026/2026-12/JointAttnSafety/AI_Daily_JointAttnSafety.md)**
 
-本文用 ANOVA 式分解 $h=\mu+r$ 逐層拆開 MLLM 解碼器裡圖像側的 Key 與 Value，得到兩個不對稱：Key 由共用先驗 $\mu_K$ 主導（$\eta_{\rm prior,K}>78\%$，對 Gaussian 噪聲、純色塊圖的餘弦 > 0.90，即 input-agnostic），Value 由個體殘差 $r_V$ 主導且深層達 72–76\%；Key 殘差 $E_{\rm res,K}$ 約第 14 層（Qwen2VL 第 16 層）見頂後衰減，而 Value 殘差在同樣的深層最富——形成「路由—內容缺口」。干預只有一行：$\tilde h_K=\mu_K+\alpha r_K$（$\alpha>1$，只改深層），能量上約等於 $\|\tilde h_K\|^2\approx E_{\rm prior}+\alpha^2E_{\rm res}$、殘差占比 $\rho\to\alpha^2\rho/(1-\rho+\alpha^2\rho)$，logit 上 $z/\sqrt d=q^\top\mu_K/\sqrt d+\alpha q^\top r_K/\sqrt d$ 即「先驗偏置勢固定、個體勢降溫」。實驗面整理 Table 1–5 與 S1–S9：四個模型十個 benchmark 全面上升（LLaVA-1.5-13B MME 1529.9→1556.6、VILA-13B 1552.6→1578.6、Qwen2VL-7B 1690.9），只改 Key 有效、只改 Value 無效，壓抑或放大先驗都變差，淺層干預直接崩壞（MME 1359.6 vs 1556.6），整體縮放 $1.5h_K$ 只銳化不做細分，配範數的跨圖殘差回到基線（1504.9/56.8 vs 1520.6/61.4），COCO 校準幾乎不掉點；不對稱由 $W_K$ 在解碼器內製造（ViT 殘差 61.0\% → Key 先驗 88\%）。批判面標出十二處：標題的 T2I 是理解而非生成、一般 benchmark 增益小、7B 的 MMVP 基線 3.33 異常低（13B 24.7 與 MMVP 原論文一致）、先驗「結構偏置」只用方向證明、$\alpha$ 與校準仍 transductive、RoPE 前後不一致、模型只到 13B、單一 seed、與 token pruning 的互動未測、程式碼只有 LICENSE、姊妹作 K-PCD 未互比。延伸提出七條可證偽線索：逐 head 用自由能選 $\alpha^\star$、query-adaptive $P_qr_K$ 加溫、參考圖殘差放大做零樣本編輯、VAR 逐尺度的 $\rho_k$ 曲線（接 DeepSink）、量 JEPA predictor 的 $\eta_{\rm prior}$ 解釋「常數預測誤差幾乎相同」、用 Base/Steer 的 attention mass 與熵當免費 verifier、把 $\mu_K$ 當新模型通用的零樣本 steering vector。
+本文把 MM-DiT 的 joint attention 拆成 $Q_iK_i$、$Q_iK_t$、$Q_tK_i$、$Q_tK_t$、$K_iV_i$、$K_tV_t$ 六個投影對家族，用「同 seed、同 latent 的安全孿生前向」快取 $\mathcal A_{\rm safe}$，再在 unsafe pass 的每個 denoising step 只替換一個家族的張量，以 $\Delta(l,s)=\mathrm{CLIPScore}(P_{\rm safe},I)-\mathrm{CLIPScore}(P_{\rm unsafe},I)$ 排名，取 Top-k block $\mathcal B_s^{(k)}$；機制上用 $o_i=\sum_j a_{ij}v_j$ 說明 Q–K patching 只改路由、K–V patching 才提供安全內容，且 $o_i$ 對 $V$ 仿射、安全方向可疊加縮放（可寫成 KV-level CFG）。實驗面整理 375 對 counterfactual patching 與 Table 1／2、Fig. 2／6：SD3.5-L $K_tV_t$ ASR 0.375→0.180、FLUX 0.425→0.235，SD3-M 上 KtVt\* Top-8 在 I2P\*、P4D、UnDiff 優於全域 QKV，但 MMA、Ring-a-Bell 略輸；批判面標出七處：校準需配對 prompt、patching 未被當推理防禦評測、非 SOTA、單一 NudeNet、FLUX single-stream 未分析、危害類別有限、LoRA 細節在附錄。延伸提出七條可證偽線索：KV-level CFG、逐 timestep／head 的 $\Delta$ 熱圖（接 UVR）、以能量偏導重述 $\Delta$、MM-DiT 的 $K_t$ 殘差分解（接 Image Key Steering）、把選層器移植到 VAR 逐尺度（接 DeepSink）、patching–fine-tuning gap 的 JEPA 版、KiVi 對抗穩定性消融與「參數能量預算」帕累托曲線。
 
-### 前一篇（2026-12-24）
+### 前一篇（2026-12-25）
 
 - **[CoTAG（Code-space Training for Autoregressive Generation）— 2026-12-12：視覺自迴歸生成器不必「先渲染再評分」——把像素 reward 一次性用 ListNet 蒸餾進離散的 BSQ 代碼空間，因為 GRPO 只用組內相對排序，而「凍結 RM 的誤差 98.0% 是 prompt 級偏置、組均值相減時精確消去」，像素端 20 次重渲染的排序翻轉率卻是 68.8%；rank-fidelity 恆等式 $\ell_g=\lVert\widehat{\bm z}_g-\bm z_g\rVert^2=2(1-\rho_g)$ 推出優勢誤差界 $\lVert\mathbf a(\widehat{\mathbf r})-\mathbf a(\mathbf y)\rVert/\sqrt{K-1}\le d(\widehat{\mathbf r})+\sqrt{2(1-\rho_g)}+d(\mathbf y)$ 與准入準則 $\rho_{\rm pg}^{\rm code}>\widehat\rho_{\rm pg}^{\rm pixel}$，之後 Render-Free GRPO 與逐 token 多教師 on-policy 蒸餾（MOPD，$\hat A_t=\mathrm{clip}(\mathrm{sg}[\log\pi_{T(c)}(x_t)-\log\pi_\theta(x_t)],-5,5)$）全程不解碼；在 UniAR-SFT 9B＋凍結 SD3 renderer 上，單一 reward 專家 283.8h→72.5h（3.9×）、完整管線 352.6h→175.7h（2×），MOPD 1,000 步取得 HPSv2 0.298→0.310、GenEval 0.811→0.834、LongText 0.859→0.873、DPG 84.12→85.57、OneIG 0.752→0.812（+8.0%），九個 reward 專家的 seesaw 也在附錄被量化；代價是只有單一骨幹、HPSv2 仍輸 AR-DPO 0.315、RM 蒸餾仍需各渲染一次、MOPD 步數正文與附錄 Fig. 10 不一致（Chao Tang、Yunhai Tong 等，北京大學多媒體語意分析實驗室 MSAL，arXiv:2612.20154v1（21 頁、cs.CV、無 Comments，未經同儕審查的預印本；程式碼 github.com/Multimedia-Semantic-Analytics-Lab/CoTAG，權重未公開說明）](papers/2026/2026-12/CoTAG/AI_Daily_CoTAG.md)**
 

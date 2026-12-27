@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 262 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 263 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -19,6 +19,7 @@
 | ｜HyperIsing：把 Ising 耦合交給 hypernetwork——離散代碼上的能量模型，與「排序損失就夠了」的可辨識性 | [2611.37755](https://arxiv.org/abs/2611.37755) | [HyperIsing](papers/2026/2026-12/HyperIsing/AI_Daily_HyperIsing.md) |
 | ｜Image Key Steering：多模態 LLM 的文字→圖像注意力裡，Key 幾乎只剩「與輸入無關的先驗」，Value 卻一路累積個體資訊——把深層圖像 Key 的殘... | [2612.36056](https://arxiv.org/abs/2612.36056) | [ImageKeySteering](papers/2026/2026-12/ImageKeySteering/AI_Daily_ImageKeySteering.md) |
 | ｜The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 ... | [2612.27729](https://arxiv.org/abs/2612.27729) | [JE-Deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md) |
+| ｜Where Safety Lives in Joint Attention：在 MM-DiT 的 joint attention 裡，不安全語義搭的是 K–V「內容專車」，... | [2612.34704](https://arxiv.org/abs/2612.34704) | [JointAttnSafety](papers/2026/2026-12/JointAttnSafety/AI_Daily_JointAttnSafety.md) |
 | ｜Likelihood Is Not Sample Quality：把「能量低＝樣本好」拆成「能量＋熵」，於是一個擬合出來的自由能 $F=E-\lambda S_{\rm l... | [2612.07252](https://arxiv.org/abs/2612.07252) | [Likelihood-FreeEnergy](papers/2026/2026-12/Likelihood-FreeEnergy/AI_Daily_Likelihood_FreeEnergy.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
 | ｜PixelPrism：像素空間裡的「粗分支＋細節分支」——凍結的 512 像素擴散模型在低解析度決定語義，只有一個 250M 的輕量 prism 分支在 4×4 元素上加高... | [2612.27478](https://arxiv.org/abs/2612.27478) | [PixelPrism](papers/2026/2026-12/PixelPrism/AI_Daily_PixelPrism.md) |
