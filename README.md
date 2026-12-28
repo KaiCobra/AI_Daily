@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-27**
+**Last Updated: 2026-12-28**
 
-📚 **[完整論文索引(263 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(264 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-27）
+## 已發布文章（2026-12-28）
+
+- **[TRACE — 2026-12-07：single-stream DiT 裡 text 與 image 共用 $Q/K/V$ 投影，但文字側的 activation 仍可獨立修改——只在 text token 進入 $K,V$ 投影前做有界修改 $\tilde h=h-\alpha\gamma_k\,g(s)\,u_l$，$g(s)$ 是由餘弦對齊 $s=\langle h,u\rangle/\max(\lVert h\rVert,\epsilon)$ 決定的 bounded power gate，修改量 $\le\alpha\gamma_k$ 先驗有界；凍結的 Z-Image Turbo 上 I2P 裸露偵測 9.21%→1.00%（Z-Erase 6.53%）、FID-ZIT 3.47（Z-Erase 4.20），五類概念 cESR 97.50%–100%，Top-1 direction bank 三概念同時擦除 96.95%，推論只多 1.64% 延遲（Wancheng Zhang、Juan Wen、Wanli Peng，中國農業大學，arXiv:2612.10653v1 預印本）](papers/2026/2026-12/TRACE/AI_Daily_TRACE.md)**
+
+本文先把 single-stream 的耦合寫成 $\Delta P^R_l(H_l)=[H^I_l\Delta W^R_l;\ H^T_l\Delta W^R_l]$，指出共用的是權重而非輸入，所以只改 $H^T_l$ 即可避開影像側投影；逐層方向取成對 prompt 池化 activation 的平均差 $d_{lj}=\frac{1}{M_j}\sum_m[\bar h_l(c^+_{jm})-\bar h_l(c^-_{jm})]$ 並正規化為 $u_{lj}$（裸露用 9 對、$t_{\rm ext}=0$、一次前向），推論時每個 text token 算 $s_{lki}=\langle h_{lki},u_l\rangle/\max(\lVert h_{lki}\rVert_2,\epsilon)$，經 $(\tau_{\min},\tau_{\max},p)=(0.03,0.14,1.3)$ 的 power gate 與步數權重 $\boldsymbol\gamma=(1,1,1,0.8,0.6,0.4,0.2,0,0)$ 得到 $\tilde h_{lki}=h_{lki}-\alpha\gamma_k g(s_{lki})u_l$（$\alpha=75$），blocks 6–25、只供 $K,V$ 使用、$Q$ 與 image token 不動，於是 $\lVert\tilde h-h\rVert=\alpha\gamma g\le\alpha\gamma$ 框住每層局部擾動；多概念用 $j^*=\arg\max_j s_{lkij}$ 的 Top-1 路由，使修改幅度與 bank 大小 $J$ 無關。實驗面整理 Table 1（I2P 433→47，相對降 89.14%；Minimalist CE／Semantic Steering 偵測更低但 FID-ZIT 120.07／71.57 是生成崩壞）、Table 2–3 的五類概念（macro 99.19%，Van Gogh 漂移 FID-ZIT 9.76 高於實體目標 1.77–3.17）、Table 4 的 D/C/H 多概念（三者 96.95%，FID-ZIT 由 2.65–6.64 升到 11.10，Hugging 單獨 89.00% 最低）、Table 5 的 Ring-A-Bell 1.75% 與 UDA S0-8 15.49%、Table 6 與 Table A1 的消融（w/o gate 0.17% 但 FID 154.35；Q+K+V 4.53%；All-token 1.08%）、Table 7 的 1.64% 延遲，以及附錄的 SD v1-4 8.68%→3.66%、FLUX 8.76%→2.57%、HiDream-O1 3.27%→1.28%、OmniGen 6.83%→1.00%。批判面標出六處：方向只在 $t_{\rm ext}=0$ 抽取且 9 步共用、$\alpha$ 每換 backbone 都要重調（SD 40／FLUX 45／OmniGen 11）、Top-1 硬路由讓同時對齊兩個概念的 token 只能擦一個、保真成本隨方向數單調上升、跨 backbone 只評估裸露、對比方向沒有變異數估計。延伸提出七條可證偽線索：把 $-\alpha$ 換成 $+\alpha$ 做 training-free 概念加法、用逐 step 的平均 gate 讀數 $r_k$ 自適應 $\gamma_k$、把 $g(s)$ 當免 VLM 的 test-time verifier（接 2612.11710 的 verifier 瓶頸）、以 softmax 軟路由加 $\lVert\tilde h\rVert$ 保持長度、把修改寫成能量梯度 $E_c(h)=-\langle h,u_c\rangle/\lVert h\rVert$ 的 Euler 步接上 EBT／TEM、搬到 VAR 做逐尺度 direction bank（接 ReVARE 的 $s_k$）、以及用 layer×token 對齊熱圖挑介入層；與 repo 的 JointAttnSafety（同樣指向 text-side K–V，但要掛 LoRA）與 Image Key Steering（K 是先驗、V 是個體資訊）互補。
+
+### 前一篇（2026-12-27）
 
 - **[Where Safety Lives in Joint Attention — 2026-12-21：MM-DiT 的 joint attention 裡，不安全語義搭的是 K–V「內容專車」而不是 Q–K「路線」——把六個模態投影對逐一做 slice-wise activation patching，發現 $K_iV_i$、$K_tV_t$ 最能把生成拉回安全且集中在少數 block；只在 SD3-M 的 Top-8 block 對 $K_tV_t$ 掛 LoRA，I2P\* 攻擊成功率 0.260→0.060、FID 15.4（全域 QKV 17.2）、可訓練矩陣約只有九分之一，並揭露「patching 強 ≠ fine-tuning 可靠」的落差（Wenchao Zhang、Wei Mi、Xiaodan Zhang 等，中科院信息工程所／中科院大學／Alibaba Group，AAAI-27 錄取，arXiv:2612.34704v1）](papers/2026/2026-12/JointAttnSafety/AI_Daily_JointAttnSafety.md)**
 
