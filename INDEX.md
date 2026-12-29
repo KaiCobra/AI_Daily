@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 264 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 265 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2026-12
@@ -20,6 +20,7 @@
 | ｜Image Key Steering：多模態 LLM 的文字→圖像注意力裡，Key 幾乎只剩「與輸入無關的先驗」，Value 卻一路累積個體資訊——把深層圖像 Key 的殘... | [2612.36056](https://arxiv.org/abs/2612.36056) | [ImageKeySteering](papers/2026/2026-12/ImageKeySteering/AI_Daily_ImageKeySteering.md) |
 | ｜The Jacobian Energy Deficit in Generative Modeling：把「生成有多難」寫成一個數——noise→image 映射的伸縮能量 ... | [2612.27729](https://arxiv.org/abs/2612.27729) | [JE-Deficit](papers/2026/2026-12/JE-Deficit/AI_Daily_JE_Deficit.md) |
 | ｜Where Safety Lives in Joint Attention：在 MM-DiT 的 joint attention 裡，不安全語義搭的是 K–V「內容專車」，... | [2612.34704](https://arxiv.org/abs/2612.34704) | [JointAttnSafety](papers/2026/2026-12/JointAttnSafety/AI_Daily_JointAttnSafety.md) |
+| ｜LR-JEPA：把推理的每一步當成 action，用句子嵌入訓練一個 action-conditioned JEPA，再用 TD 學的能量頭在潛在空間「想像後果」——FSA... | [2612.35332](https://arxiv.org/abs/2612.35332) | [LR-JEPA](papers/2026/2026-12/LR-JEPA/AI_Daily_LR_JEPA.md) |
 | ｜Likelihood Is Not Sample Quality：把「能量低＝樣本好」拆成「能量＋熵」，於是一個擬合出來的自由能 $F=E-\lambda S_{\rm l... | [2612.07252](https://arxiv.org/abs/2612.07252) | [Likelihood-FreeEnergy](papers/2026/2026-12/Likelihood-FreeEnergy/AI_Daily_Likelihood_FreeEnergy.md) |
 | ｜Native View Attention（NVA）：把「每個影像區域只算一次」變成免訓練的線性注意力算子 | [2611.41443](https://arxiv.org/abs/2611.41443) | [NVA](papers/2026/2026-12/NVA/AI_Daily_NVA.md) |
 | ｜PixelPrism：像素空間裡的「粗分支＋細節分支」——凍結的 512 像素擴散模型在低解析度決定語義，只有一個 250M 的輕量 prism 分支在 4×4 元素上加高... | [2612.27478](https://arxiv.org/abs/2612.27478) | [PixelPrism](papers/2026/2026-12/PixelPrism/AI_Daily_PixelPrism.md) |

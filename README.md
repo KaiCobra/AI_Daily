@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-28**
+**Last Updated: 2026-12-29**
 
-📚 **[完整論文索引(264 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(265 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-28）
+## 已發布文章（2026-12-29）
+
+- **[LR-JEPA（Language-Reasoning JEPA）— 2026-12-21：把推理的每一步當成 action，從零訓練一個句子級 JEPA——$z_h=E_\theta(h)$、$z_a=E_\theta(a\mid h)$、$\hat z_{h,a}=P_\varphi(z_h,z_a)$，用 LeJEPA 的 SIGReg $\int|\hat\varphi(t)-e^{-t^2/2}|^2e^{-t^2/2}\,{\rm d}t$ 防崩塌；再掛一個 IQL expectile 學的能量頭 $\mathcal L_{\rm TD}=\mathbb E[|\kappa-\mathbf 1(\delta_t<0)|\delta_t^2]$（$\kappa=0.9,\gamma=0.98$）加 hindsight／goal-swap 排序約束，測試時在潛在空間想像候選後果、選平均能量最低的序列；Proposition 1 證明預測正確無法識別潛在距離次序（單射 $b$ 可交換兩個狀態並反轉距離比較），Proposition 2 證明 local ordering 即足夠；FSA 長鏈（11–16 層，訓練只見過 6–10 層）1.25× 預算下 100% 解出（token LM 0–12%）、overshoot 1.04，iGSM 17–24 步 overshoot 2.01→1.78（深度 1→8），凍結 LM 上的同一能量頭只看一步 100%、八步 0；只做 bootstrapping 不排序會退化成隨機（overshoot≈2.0）；線性探針在 LM 上能 0.976 找出最短解第一步而 likelihood 解不出（Filipe Laitenberger、Patrick Haller、Alan Akbik，Humboldt-Universität zu Berlin，ICLR 2027，arXiv:2612.35332）**
+
+本文先把推理寫成部分可觀測決策過程：狀態以「未來等價」定義（$h\sim_{\rm pred}h' \iff L^\pi(Y_{t+1:\tau},C_{t:\tau},A_{t:\tau}\mid h)=L^\pi(\cdot\mid h')\ \forall\pi$，Proposition 3 給出 value 充分性），所以 action-conditioned JEPA 的預測目標 $\mathcal L_{\rm pred}=\mathbb E[\ell^{\rm sm}_1(\hat z_{h,a}-E_\theta(T(h,a)))]$ 就是在學狀態。Proposition 1 指出任何單射 $b$ 都能保留轉移 $\tilde P(\tilde E(h),z_a)=b(E(T(h,a)))$ 並反轉距離次序，因此目標距離次序不可識別——這與 repo 的 Short-Hops「別讓潛在距離當尺」是同一個事實的理論版；能量頭把 $-F$ 當 value（每步 reward $-1$），用 IQL expectile 加上 hindsight relabeling 與 goal-swap 兩組 pairwise hinge 損失（$\log(1+e^{(F^+-F^-+m)/\beta})$，端點由 predictor 想像），Proposition 2 證明只要 score 在每個可達歷史上把 optimal 嚴格排在 suboptimal 之上，greedy 即最優，誤差 $<\Delta/2$ 亦然，預測了「ranking head 需要 lookahead、好的 value 頭不需要」。實驗面整理 Table 1（LM 20M–90M 與 looped LM 長 FSA 全 0）、Table 2（TD head 在 1–8 步都是 1.00，凍結 LM 能量頭 1.00→0）、Table 3（goal distance 只用 $c(p)=\frac{1}{H}\sum\frac{1}{d_z}\lVert{\rm LN}(\hat z_i)-{\rm LN}(z_g)\rVert_1$，iGSM .52 vs 隨機 .36，拿掉 SIGReg 或 prediction 都退回未訓練）、Table 5–7 的規模／種子方差、Table 12 消融（拿掉 hindsight ranking 歸零、quasimetric 歸零、凍結世界模型歸零），以及線性探針（LM $R^2$ 0.99–1.00 但 likelihood 解不出；LR-JEPA 只有 0.56–0.64 卻規劃近乎最優）與 FineWeb-Edu proof-of-concept（unigram F1 0.212 vs 隨機 0.152 vs 最高 log-prob 0.123，perplexity 38.3→40.6）。批判面標出七處：合成確定性環境、每個位置直接給可行集與 oracle 反事實後果、goal 直接拿解題文字、轉移數約十倍、ranking head 對 seed 與規模極敏感（90M $b=1.25$ .37±.47）、能量頭只是外部 MLP 不是 EBT 架構、$z_g$ 的定義在兩種頭之間有錯配。延伸提出七條可證偽線索：把能量頭搬到凍結 denoiser／next-scale head 上當 training-free verifier（speculative 接受、早停、best-of-N）、用三角不等式擬度量目標修正 Proposition 1 的不可識別、用同等 iCEM 預算的 likelihood 搜尋分離結構與搜尋的貢獻、句子級多步能量評分做拒絕、把 $F$ 寫成 cross-attention bias 當能量式 attention modulation、凍結 LM 上的反事實能量頭當零標籤 reward model、以及 hierarchical JEPA 對應 VAR 金字塔的跨層能量。
+
+### 前一篇（2026-12-28）
 
 - **[TRACE — 2026-12-07：single-stream DiT 裡 text 與 image 共用 $Q/K/V$ 投影，但文字側的 activation 仍可獨立修改——只在 text token 進入 $K,V$ 投影前做有界修改 $\tilde h=h-\alpha\gamma_k\,g(s)\,u_l$，$g(s)$ 是由餘弦對齊 $s=\langle h,u\rangle/\max(\lVert h\rVert,\epsilon)$ 決定的 bounded power gate，修改量 $\le\alpha\gamma_k$ 先驗有界；凍結的 Z-Image Turbo 上 I2P 裸露偵測 9.21%→1.00%（Z-Erase 6.53%）、FID-ZIT 3.47（Z-Erase 4.20），五類概念 cESR 97.50%–100%，Top-1 direction bank 三概念同時擦除 96.95%，推論只多 1.64% 延遲（Wancheng Zhang、Juan Wen、Wanli Peng，中國農業大學，arXiv:2612.10653v1 預印本）](papers/2026/2026-12/TRACE/AI_Daily_TRACE.md)**
 
