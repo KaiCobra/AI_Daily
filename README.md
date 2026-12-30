@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-29**
+**Last Updated: 2026-12-30**
 
-📚 **[完整論文索引(265 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(266 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-29）
+## 已發布文章（2026-12-30）
+
+- **[FreeID（Calibrating Attention for Identity Preservation in IT2I Models）— 2026-12-23：統一注意力的模型「知道該看哪」，但「不知道該看多少」——只對臉部關鍵點對應的稀疏注意力連線加 logit 偏置 $B_{z,j}=\beta_z\tilde M_{{\rm bias},z,j}$、$A_{\rm inj}=\mathrm{softmax}(S+B)$，閉式漂移上界 $\lVert\Delta o_z\rVert=\Delta p_z\lVert v_\Omega-v_{\bar\Omega}\rVert\le\tau$ 給出逐 token 的 $\beta_{\max,z}=\log\frac{(p+\delta_z)(1-p)}{p(1-p-\delta_z)}$，全域預算 $\tau\approx 1.5/(N_bN_s)$；凍結 FLUX.2／LongCat 上免訓練把人臉相似度提升 5–17%（CelebA FLUX.2-klein InsightFace +16.3%、AdaFace +17.2%），使用者偏好 90.06%，延遲 +15.5%、記憶體不變，並可疊在 PuLID／DreamO 與 I2V 上（Wongi Jeong、Seunggyu Lee、Suh Yoon Jeon、Kyungryeol Lee、Se Young Chun，首爾大學 SNU，ICLR 2027，arXiv:2612.43222v1）](papers/2026/2026-12/FreeID/AI_Daily_FreeID.md)**
+
+本文先把 IT2I 寫成 $Z\leftarrow\mathrm{softmax}((ZW_Q)([T;I;Z]W_K)^\top/\sqrt{d_h})([T;I;Z]W_V)$，量出個性化區域的歸一化參考注意力 $\tilde A=2.56$（背景 0.66）、熵 $\tilde H=0.52$（背景 0.70），但周邊 2.73 高於臉 1.78——「知道該看哪、不知道該看多少」；解法是以模型自己的注意力做關鍵點匹配 $M_k=\sum_{i\in R_k}A^I_{:,i}$、Otsu 切出臉 token（小臉 1.97%、大臉 12.20% token），只對累積質量前 $r=0.8$ 的參考 token 加偏置；因為兩群視角下 $p_\Omega^{(\beta)}=\sigma(\sigma^{-1}(p_\Omega^{(0)})+\beta)$，所以輸出漂移是 $\Delta p_z\cdot D_z$ 的線性式，小 $\delta$ 時 $\beta\approx\delta/(p(1-p))$（越缺越補）。實驗面整理 Table 1（三骨幹兩資料集）、Table A5（同骨幹勝 DreamBooth 0.749 對 0.588）、Table A6／A12／A13（低解析 +41.1%、小臉 +30%、偏航 ≥45° +25%）、Table A16（UNO +71.2%）、Table A14（$\tau=0.02$ 時 edit 95.3% 對 95.5%）；批判面標出十一處：$1.5$ 只由三骨幹擬合、只有 4 個內臉關鍵點、遮罩層未消融、遮罩遞迴自強化、主表僅 25 個身份、DreamO／I2V 的參考注入方式不同、編輯模型的 keypoint 假設未驗證、不適用 VAR／AR 等。延伸提出七條可證偽線索：把偏置看成兩群指數傾斜並以 KL 預算換 $\tau$、以凍結人臉辨識器自適應 $\tau_k$、用 $A^{I\top}A^I$ 譜分解取代關鍵點偵測器、VAR 逐尺度身份原型注入、I2V 時序遮罩路由、JEPA 預測器選 token、zero-shot best-of-$K$。
+
+### 前一篇（2026-12-29）
 
 - **[LR-JEPA（Language-Reasoning JEPA）— 2026-12-21：把推理的每一步當成 action，從零訓練一個句子級 JEPA——$z_h=E_\theta(h)$、$z_a=E_\theta(a\mid h)$、$\hat z_{h,a}=P_\varphi(z_h,z_a)$，用 LeJEPA 的 SIGReg $\int|\hat\varphi(t)-e^{-t^2/2}|^2e^{-t^2/2}\,{\rm d}t$ 防崩塌；再掛一個 IQL expectile 學的能量頭 $\mathcal L_{\rm TD}=\mathbb E[|\kappa-\mathbf 1(\delta_t<0)|\delta_t^2]$（$\kappa=0.9,\gamma=0.98$）加 hindsight／goal-swap 排序約束，測試時在潛在空間想像候選後果、選平均能量最低的序列；Proposition 1 證明預測正確無法識別潛在距離次序（單射 $b$ 可交換兩個狀態並反轉距離比較），Proposition 2 證明 local ordering 即足夠；FSA 長鏈（11–16 層，訓練只見過 6–10 層）1.25× 預算下 100% 解出（token LM 0–12%）、overshoot 1.04，iGSM 17–24 步 overshoot 2.01→1.78（深度 1→8），凍結 LM 上的同一能量頭只看一步 100%、八步 0；只做 bootstrapping 不排序會退化成隨機（overshoot≈2.0）；線性探針在 LM 上能 0.976 找出最短解第一步而 likelihood 解不出（Filipe Laitenberger、Patrick Haller、Alan Akbik，Humboldt-Universität zu Berlin，ICLR 2027，arXiv:2612.35332）**
 
