@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-30**
+**Last Updated: 2026-12-31**
 
-📚 **[完整論文索引(266 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(267 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-30）
+## 已發布文章（2026-12-31）
+
+- **[GRAPE — 2026-12-29：免反轉 flow 編輯亂改原圖，錯在「兩支條件速度在不同狀態下評估」與「步長跟著噪聲排程而非編輯進度」——把 $v_{\rm src}$ 與 $v_{\rm tgt}$ 都放到當前編輯的同一個噪聲觀測 $s_i$ 上，$u^{\rm GA}_i=v_{\rm src}(s_i,\sigma_i)-v_{\rm tgt}(s_i,\sigma_i)$，population-optimal 速度下可證 $\nabla_{z_i}\log\frac{p_{\sigma_i}(s_i\mid c_{\rm tgt})}{p_{\sigma_i}(s_i\mid c_{\rm src})}=\frac{(1-\sigma_i)^2}{\sigma_i}u^{\rm GA}_i$（狀態項 $-\frac{x}{1-\sigma}$ 相消，FlowEdit 的 source-field correction 是多餘的）；再以單步 target 乾淨預測造乾淨狀態參照 $a_{i+1}$，沿 $d_i=\hat x_{{\rm tgt},i}-x_{\rm src}$ 投影出落後量 $g_i=\langle a_{i+1}-z^{\rm raw}_{i+1},d_i\rangle$ 與補足率 $c_i=\langle u^{\rm GA}_i,d_i\rangle$，只加長落後的步 $\Delta\ell_i=g_i/c_i$（封頂 $M\ell_i$、零額外 NFE）；SD3／FLUX.1-dev／Qwen-Image 的 PIE-Bench 上 Structure Distance 10.99→6.54、PSNR 26.99→29.78、NFE 132→99、4.50→3.41 秒／張，10 步（30 NFE）即勝 FlowEdit 完整 33 步，人類偏好勝 FlowEdit 72%、FlowAlign 57%，定位 AUROC 0.666→0.803；附錄顯示高噪聲起點時差距放大（SD 19.12 vs 85.60）（Useok Choi、Sunyoung Jung、Seong Jae Hwang，延世大學 MICV Lab，ICLR 2027，arXiv:2612.46980v1）](papers/2026/2026-12/GRAPE/AI_Daily_GRAPE.md)**
+
+本文先把線性機率路徑 $x_\sigma=(1-\sigma)x_0+\sigma\epsilon$ 上的條件速度寫成 $v^*_c=\frac{x+\sigma h_c}{1-\sigma}$（$h_c=\nabla\log p_\sigma(\cdot\mid c)$ 即負能量梯度），指出 FlowEdit 的 $u^{\rm FE}=v_{\rm src}(q_i)-v_{\rm tgt}(p_i)$ 混進狀態差 $\sigma_i(z_i-x_{\rm src})$ 的去噪響應，分解為「在 $p_i$ 上的密度比 steering」＋「source-field correction $v^*_{\rm src}(q_i)-v^*_{\rm src}(p_i)$」，而 GA field 只保留前者並放在 $s_i$ 上（CFG 共用非條件預測，每步 3 次評估）；第二個模組 PAI 量到編輯進度前半段只完成 15%／24%，以 $\hat x_{{\rm tgt},i}=s_i-\sigma_i v_{\rm tgt}(s_i,\sigma_i)$ 造參照 $a_{i+1}=\sigma_{i+1}x_{\rm src}+(1-\sigma_{i+1})\hat x_{{\rm tgt},i}$，$z_{i+1}=z_i+\min(\ell_i+\Delta\ell_i,M\ell_i)u^{\rm GA}_i$。實驗面整理 Table 1（SD3 DreamSim 0.1034、EditHF-P 54.00、Structure Distance 6.54（勝 DRFS 8.09））、Table 2（三個預算全勝）、Table 3（定位四指標）、Fig. 5（三骨幹掃描包絡）、Fig. 9（10.99→8.52→7.97→6.54 逐步消融）、Table 10（起始噪聲 33–50 步）、反向編輯與 1024² 結果；批判面標出六處：理論只對人口最優速度成立、單步乾淨預測在高噪聲不準、$M$ 手動、單一 benchmark 與純 T2I flow 骨幹、NFE 優勢部分來自 CFG 共用、全局步長無區域自適應。延伸提出七條可證偽線索：GA field 即 $\nabla(E_{\rm src}-E_{\rm tgt})$ 接 EBT 推理期編輯、PAI 升級為能量信賴域或 Newton 線搜尋、VAR 逐尺度各自進度參照、以 JEPA 潛在進度取代 CLIP margin 做閉環、複合編輯為多勢能疊加（接 OAVC 空間遮罩）、量測哪幾層 attention 已近似 GA field 以降低評估、zero-shot 搬到 video／3D／discrete flow 與 guidance-distilled 模型。
+
+### 前一篇（2026-12-30）
 
 - **[FreeID（Calibrating Attention for Identity Preservation in IT2I Models）— 2026-12-23：統一注意力的模型「知道該看哪」，但「不知道該看多少」——只對臉部關鍵點對應的稀疏注意力連線加 logit 偏置 $B_{z,j}=\beta_z\tilde M_{{\rm bias},z,j}$、$A_{\rm inj}=\mathrm{softmax}(S+B)$，閉式漂移上界 $\lVert\Delta o_z\rVert=\Delta p_z\lVert v_\Omega-v_{\bar\Omega}\rVert\le\tau$ 給出逐 token 的 $\beta_{\max,z}=\log\frac{(p+\delta_z)(1-p)}{p(1-p-\delta_z)}$，全域預算 $\tau\approx 1.5/(N_bN_s)$；凍結 FLUX.2／LongCat 上免訓練把人臉相似度提升 5–17%（CelebA FLUX.2-klein InsightFace +16.3%、AdaFace +17.2%），使用者偏好 90.06%，延遲 +15.5%、記憶體不變，並可疊在 PuLID／DreamO 與 I2V 上（Wongi Jeong、Seunggyu Lee、Suh Yoon Jeon、Kyungryeol Lee、Se Young Chun，首爾大學 SNU，ICLR 2027，arXiv:2612.43222v1）](papers/2026/2026-12/FreeID/AI_Daily_FreeID.md)**
 
