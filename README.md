@@ -2,11 +2,19 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2026-12-31**
+**Last Updated: 2027-01-01**
 
-📚 **[完整論文索引(267 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(268 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2026-12-31）
+## 已發布文章（2027-01-01）
+
+- **[ENCORE — 2026-12-30：少步擴散不是「軌跡算錯」，而是「整批樣本少了高頻能量、質心偏掉」——sampler 每一步算出的去噪輸出 $D_i$ 用完就丟，但相鄰差值 $d_k=D_{N-k+1}-D_{N-k}$ 正是該樣本沿流形的運動方向；先在終點用 FFT 頻帶增益 $\gamma_b=\sqrt{P^\star_b/P_b}$ 補回高頻功率（CIFAR-10 4 NFE 只剩目標的 3%–43%），再以線性位移假設 $\mathbb E[\varphi(\tilde x+\sum a_k\tilde d_k)]\approx\mathbb E[\varphi(\tilde x)]+\sum a_k\bar\Phi_k$ 做 ridge 迴歸 $a=(\bar\Phi^\top\bar\Phi+\lambda I)^{-1}\bar\Phi^\top\Delta\mu$ 把 Inception 質心推回 64 步目標，每設定 1,000 組自生成配對閉式校準一次、0 NFE、0 訓練、0 真實資料；63/64 設定 FID 下降，Euler 4 NFE CIFAR-10 67.31→24.58、ImageNet-64 56.11→33.45，DiT-XL/2 4 NFE 47.16→16.10、6 NFE 11.82→4.70（低於原 sampler 8 NFE 的 5.68），AudioLDM 2 FAD 8 NFE 8.86→3.24，人類盲測 NFE 4 偏好 97.6%；推論只多 0.26–2.10% 延遲（Jinwoo Jung、DongHoon Lim、Joon-Hyuk Chang，漢陽大學；Defang Chen，UC Berkeley，ICLR 2027 正會論文，arXiv:2612.47778v1，程式碼 github.com/jinwoo0302/ENCORE；校準目標是模型自己的 64 步輸出而非真實資料、每個 (模型, solver, NFE, guidance) 都要各跑一次 1,000×64 步校準、NFE 8/10 時係數不穩、未測 flow matching／VAR／影片）](papers/2027/2027-01/ENCORE/AI_Daily_ENCORE.md)**
+
+本文先說明 FID 是「兩個集合」之間的距離——頻帶功率是集合平均、Inception 均值是集合質心——所以 sampler 只看得到單一軌跡時，這兩者根本無法觀測，任何 trajectory-level 的 solver 再準也只能讓每條路徑更精確、無法保證集合終點矩正確；接著把問題拆成兩階段閉式解：Stage S 對 $x_N$ 做 DFT、把 16 個頻帶係數乘上 $\gamma_b$，使功率由 $\gamma_b^2P_b$ 等於目標 $P^\star_b$（只改振幅保留相位），Stage M 在縮放後空間以整步有限差分 $\bar\Phi_k=\mathbb E[\varphi(\tilde x+\tilde d_k)-\varphi(\tilde x)]$（不需 JVP）近似 Jacobian，對質心殘差解 $\lambda=10^{-3}\mathrm{tr}(\bar\Phi^\top\bar\Phi)/K$ 的 ridge，部署為 $x^{\text{corrected}}_N=\mathcal B_\gamma(x_N)+\sum_k a_k\mathcal B_\gamma(d_k)$，順序固定為 S2M（M2S 在 64 設定中只有 18 個勝出）；因為最後一步把 $x_N$ 與 $D_N$ 的距離壓到 $O(\sigma_{\min}/\sigma_{t_N})$，$D_N$ 本身無方向性，所以必須用差值。實驗面整理 Table 1（4 資料集 × 4 solver × NFE 4–10，Euler+ENCORE 在 4 NFE 贏過所有高階 solver；疊在 iPNDM(4M)+GITS 上仍有 CIFAR-10 15.10→13.48）、Table 2（DiT-XL/2 與 SD 1.4，SD 1.4 的 KID、FD-DINOv2、precision、recall、CLIP、HPSv2.1、ImageReward 七項指標每個 NFE 都改善）、Table 3–4（AudioLDM 2 FAD/KL/CLAP 全 NFE 改善；31 人盲測 97.6%/92.2%/86.7%）、Table 5 的 S/M/M2S/S2M 消融、Table 7 的「真實資料目標」對照、Table 9 的方向替換（換成隨機向量或他樣本的 $d_k$，線性化相對誤差 0.31→1.12／1.57，64 設定全變差）、Table 10–11 的線性假設驗證（Gauss–Newton 直接最小化平均只再降 0.13 FID）與 Table 12 的係數穩定性（NFE 8/10 有 10/32 個標準差大於係數本身）。批判面標出七處：校準目標是模型自己的 64 步輸出、每設定需獨立校準且跨 NFE 遷移只有 24/32、跨 guidance 5/6（DiT-XL/2 guidance 4.0 反而 15.09→16.46）、增益集中在校準用的特徵空間（FD-DINOv2 46/64、對 64 步樣本 LPIPS 39/64）、只修兩個矩且 Stage S 只匹配 pooled power、未測 flow matching／VAR／影片與 log-mel 需改到波形的 audio latent、需保存 $N$ 個 $D_i$，以及 4 NFE 時固定外插已能回收 43–89% 增益。延伸提出七條可證偽線索：把「第 $k$ 尺度累加結果」當 $D_i$ 搬到 VAR 做逐尺度終點矩修正（接 SSG／ReVARE）、rectified flow 下 $D_i=x_t-tv_\theta$ 的重定義、把 Langevin 取樣的 $x_{k+1}-x_k$ 當基底並加 Metropolis 修正接上 EBT／TEM、用 FDS 散度或 EBT 能量做免 64 步目標的自校準、把 $\gamma_b$ 改成逐 timestep 逐 block 的 AdaLN 頻率調變（接 FAM Diffusion／Untwisting RoPE）、把頻帶協方差一併放進 $\bar\Phi$ 的 2K 維閉式解，以及用 $P^\star_b/P_b$ 檢查無 CFG 法（InL, arXiv:2612.44509）是否缺同一種高頻能量。
+
+### 前一篇（2026-12-31）
+
+
 
 - **[GRAPE — 2026-12-29：免反轉 flow 編輯亂改原圖，錯在「兩支條件速度在不同狀態下評估」與「步長跟著噪聲排程而非編輯進度」——把 $v_{\rm src}$ 與 $v_{\rm tgt}$ 都放到當前編輯的同一個噪聲觀測 $s_i$ 上，$u^{\rm GA}_i=v_{\rm src}(s_i,\sigma_i)-v_{\rm tgt}(s_i,\sigma_i)$，population-optimal 速度下可證 $\nabla_{z_i}\log\frac{p_{\sigma_i}(s_i\mid c_{\rm tgt})}{p_{\sigma_i}(s_i\mid c_{\rm src})}=\frac{(1-\sigma_i)^2}{\sigma_i}u^{\rm GA}_i$（狀態項 $-\frac{x}{1-\sigma}$ 相消，FlowEdit 的 source-field correction 是多餘的）；再以單步 target 乾淨預測造乾淨狀態參照 $a_{i+1}$，沿 $d_i=\hat x_{{\rm tgt},i}-x_{\rm src}$ 投影出落後量 $g_i=\langle a_{i+1}-z^{\rm raw}_{i+1},d_i\rangle$ 與補足率 $c_i=\langle u^{\rm GA}_i,d_i\rangle$，只加長落後的步 $\Delta\ell_i=g_i/c_i$（封頂 $M\ell_i$、零額外 NFE）；SD3／FLUX.1-dev／Qwen-Image 的 PIE-Bench 上 Structure Distance 10.99→6.54、PSNR 26.99→29.78、NFE 132→99、4.50→3.41 秒／張，10 步（30 NFE）即勝 FlowEdit 完整 33 步，人類偏好勝 FlowEdit 72%、FlowAlign 57%，定位 AUROC 0.666→0.803；附錄顯示高噪聲起點時差距放大（SD 19.12 vs 85.60）（Useok Choi、Sunyoung Jung、Seong Jae Hwang，延世大學 MICV Lab，ICLR 2027，arXiv:2612.46980v1）](papers/2026/2026-12/GRAPE/AI_Daily_GRAPE.md)**
 
