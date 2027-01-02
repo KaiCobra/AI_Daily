@@ -1,6 +1,6 @@
 # 論文索引(全庫)
 
-共 268 篇解析,按月份倒序;同一論文多次研讀會出現多列。
+共 269 篇解析,按月份倒序;同一論文多次研讀會出現多列。
 重建方式:`python3 tools_build_index.py`。
 
 ## 2027-01
@@ -8,6 +8,7 @@
 | 論文 | arXiv | 解析 |
 |---|---|---|
 | ｜ENCORE：少步擴散不是「軌跡算錯」，而是「整批樣本少了高頻能量、質心偏掉」——把 sampler 每步丟掉的去噪輸出差值當方向，用頻帶增益 $\gamma_b=\sqr... | [2612.47778](https://arxiv.org/abs/2612.47778) | [ENCORE](papers/2027/2027-01/ENCORE/AI_Daily_ENCORE.md) |
+| ｜RiffAttention：自迴歸影片擴散裡多數 head 的注意力「停在相對位置」，只有約 24% 會沿著 30 秒 rollout 漂向 sink chunk——用長 ... | [2612.46189](https://arxiv.org/abs/2612.46189) | [RiffAttention](papers/2027/2027-01/RiffAttention/AI_Daily_RiffAttention.md) |
 
 ## 2026-12
 

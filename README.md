@@ -2,11 +2,17 @@
 
 每日精選 AI 前沿論文閱讀與深度解析。聚焦深度學習、圖像生成、表徵學習、擴散模型等前沿方向。
 
-**Last Updated: 2027-01-01**
+**Last Updated: 2027-01-02**
 
-📚 **[完整論文索引(268 篇,按月份倒序)](INDEX.md)**
+📚 **[完整論文索引(269 篇,按月份倒序)](INDEX.md)**
 
-## 已發布文章（2027-01-01）
+## 已發布文章（2027-01-02）
+
+- **[RiffAttention（Classifying Heads by Stability over Long Rollouts）— 2026-12-29：自迴歸影片擴散裡多數 head 的注意力「停在相對位置」，只有約 24% 會沿著 30 秒 rollout 漂向 sink chunk——用長 rollout 的覆蓋率把 head 分成 template-guided（推論時讀離線 LUT $\mathcal L_q$，含 IoU 重疊剪枝）與 content-guided（以 tile 平均的 QK 分數 $r_{p,t}(q,j)$ 只選位置，數量由離線逐 query-tile 預算 $\kappa_q=\max_t\min\{m:C_{t,q}(m)\ge\tau_{\rm dyn}\}$ 決定）；同一組固定位置在 chunk 4–8 的覆蓋 94.8%、chunk 32–40 只剩 9.4%，共享 per-head 預算會多算 6.2%–7.6% 的 QK tile，歷史 latent 選取 IoU 0.81–0.93；LongLive 30 秒擴散 1.74×／E2E 1.40×、PSNR 17.84 dB（Light Forcing 16.21），Self Forcing 5 秒 1.52×／1.29×、PSNR 21.46 dB（Dummy Forcing 17.97），保真度為所有稀疏方法最佳；代價是只有兩個 Self Forcing 系骨幹、門檻在 6,220 組對照影片上網格搜尋、剪枝帶來 +0.70 dB PSNR 但 −0.31 VBench 的原因作者自承不明（Yihan Guo、Xin Liu、Yanqing Zhu、Mu Xu，Amap, Alibaba Group，arXiv:2612.46189v1 預印本）](papers/2027/2027-01/RiffAttention/AI_Daily_RiffAttention.md)**
+
+本文先說明 AR 影片的稀疏注意力有兩個特有難題（選錯 tile 會沿 chunk 累積、每 chunk 僅 4 步去噪攤不平線上選取成本），再把 tile 質量寫成 $a_{p,t}(q,j)=\frac{1}{n_q}\sum_{u\in Q_q}\sum_{v\in K_j}A(u,v)$、LUT 取最短前綴 $k_q=\min\{m:\sum_{i\le m}\bar a(q,\pi_i)\ge\tau_{\rm cal}\}$、覆蓋 $c_{p,t}=\frac{1}{N_Q}\sum_q\sum_{j\in\mathcal L_q}a_{p,t}(q,j)$ 與分類閘門 $g=\mathbb 1[\mathrm{median}_p\min_t c_{p,t}\ge\tau_{\rm reuse}]$，指出覆蓋在重分配後把已選 tile 權重放大約 $1/c$ 倍、逐 query 預算與 EAAR 的自由能閘門同構、以及被跳過質量的處理缺口；實驗面整理 Table 1（兩個骨幹 × 四個 AR 稀疏基線）、Table 2 消融（全 TG 39.12 FPS 但 LPIPS 0.26；全 CG 18.67 dB 但 35.02 FPS）、Fig. 2 的 94.8%→9.4% 漂移、Fig. 4 的預算占比、Fig. 7 的和服花色保真，以及附錄四個門檻與 LUT 校準集大小的敏感度表與 Amdahl 分析（self-attn 16.81→7.52 s，VAE 10.96 s 成最大項）。批判面標出七處：單一 Self Forcing 系骨幹、default 門檻非保真度最優（0.85 達 18.48 dB）、剪枝機制不明、靜態二元分類丟失漂移時間、pooled QK 過粗且未比較 SpargeAttn／XAttention、配對保真度對早段分岔敏感、單 seed 單次計時。延伸提出七條可證偽線索：第三類 sink-guided head、以 sink 質量占比做免訓練漂移偵測並在 rollout 中切換 LUT、把 $\kappa_q$ 寫成 $F_q=-\log(1-C)$ 的自由能閘門、VAR 逐尺度 LUT、把硬選改成 $\log\bar a$ 溫度偏置的免訓練 attention modulation、JEPA 穩定性預測器、以及被跳過質量的 EBT／TEM 能量補償（接 DeepSink、Light Forcing、EAAR、Custom Forcing、QuantWM、RigAttn）。
+
+### 前一篇（2027-01-01）
 
 - **[ENCORE — 2026-12-30：少步擴散不是「軌跡算錯」，而是「整批樣本少了高頻能量、質心偏掉」——sampler 每一步算出的去噪輸出 $D_i$ 用完就丟，但相鄰差值 $d_k=D_{N-k+1}-D_{N-k}$ 正是該樣本沿流形的運動方向；先在終點用 FFT 頻帶增益 $\gamma_b=\sqrt{P^\star_b/P_b}$ 補回高頻功率（CIFAR-10 4 NFE 只剩目標的 3%–43%），再以線性位移假設 $\mathbb E[\varphi(\tilde x+\sum a_k\tilde d_k)]\approx\mathbb E[\varphi(\tilde x)]+\sum a_k\bar\Phi_k$ 做 ridge 迴歸 $a=(\bar\Phi^\top\bar\Phi+\lambda I)^{-1}\bar\Phi^\top\Delta\mu$ 把 Inception 質心推回 64 步目標，每設定 1,000 組自生成配對閉式校準一次、0 NFE、0 訓練、0 真實資料；63/64 設定 FID 下降，Euler 4 NFE CIFAR-10 67.31→24.58、ImageNet-64 56.11→33.45，DiT-XL/2 4 NFE 47.16→16.10、6 NFE 11.82→4.70（低於原 sampler 8 NFE 的 5.68），AudioLDM 2 FAD 8 NFE 8.86→3.24，人類盲測 NFE 4 偏好 97.6%；推論只多 0.26–2.10% 延遲（Jinwoo Jung、DongHoon Lim、Joon-Hyuk Chang，漢陽大學；Defang Chen，UC Berkeley，ICLR 2027 正會論文，arXiv:2612.47778v1，程式碼 github.com/jinwoo0302/ENCORE；校準目標是模型自己的 64 步輸出而非真實資料、每個 (模型, solver, NFE, guidance) 都要各跑一次 1,000×64 步校準、NFE 8/10 時係數不穩、未測 flow matching／VAR／影片）](papers/2027/2027-01/ENCORE/AI_Daily_ENCORE.md)**
 
